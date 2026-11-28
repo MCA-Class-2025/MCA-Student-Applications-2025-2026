@@ -1,0 +1,31 @@
+ID,API_Name,API_Status,API_Details,LLM_Classification,LLM_Risk_Score
+1,Safe Browsing,not_checked,{'SafeBrowsing_Details': '[]'},Unavailable,0
+1,VirusTotal,not_checked,"{'VirusTotal_Detections': '{}', 'VirusTotal_Reputation': ''}",Unavailable,0
+1,AbuseIPDB,not_checked,"{'AbuseIPDB_IP': '', 'AbuseIPDB_Score': '', 'AbuseIPDB_Reports': ''}",Unavailable,0
+1,PhishTank,not_checked,"{'PhishTank_InDatabase': '', 'PhishTank_Verified': ''}",Unavailable,0
+1,URLhaus,not_checked,"{'URLhaus_Threat': '', 'URLhaus_URL_Status': ''}",Unavailable,0
+2,Safe Browsing,no_match,{'SafeBrowsing_Details': '[]'},Unavailable,0
+2,VirusTotal,found,"{'VirusTotal_Detections': '{""malicious"": 0, ""suspicious"": 0, ""undetected"": 31, ""harmless"": 62, ""timeout"": 0}', 'VirusTotal_Reputation': -346.0}",Unavailable,0
+2,AbuseIPDB,found,"{'AbuseIPDB_IP': '104.20.23.154', 'AbuseIPDB_Score': 0.0, 'AbuseIPDB_Reports': 3.0}",Unavailable,0
+2,PhishTank,error,"{'PhishTank_InDatabase': '', 'PhishTank_Verified': ''}",Unavailable,0
+2,URLhaus,no_results,"{'URLhaus_Threat': '', 'URLhaus_URL_Status': ''}",Unavailable,0
+3,Safe Browsing,no_match,{'SafeBrowsing_Details': '[]'},Unavailable,0
+3,VirusTotal,found,"{'VirusTotal_Detections': '{""malicious"": 0, ""suspicious"": 0, ""undetected"": 31, ""harmless"": 62, ""timeout"": 0}', 'VirusTotal_Reputation': -346.0}",Unavailable,0
+3,AbuseIPDB,found,"{'AbuseIPDB_IP': '104.20.23.154', 'AbuseIPDB_Score': 0.0, 'AbuseIPDB_Reports': 3.0}",Unavailable,0
+3,PhishTank,error,"{'PhishTank_InDatabase': '', 'PhishTank_Verified': ''}",Unavailable,0
+3,URLhaus,no_results,"{'URLhaus_Threat': '', 'URLhaus_URL_Status': ''}",Unavailable,0
+4,Safe Browsing,no_match,{'SafeBrowsing_Details': '[]'},Scam,95
+4,VirusTotal,found,"{'VirusTotal_Detections': '{""malicious"": 0, ""suspicious"": 0, ""undetected"": 32, ""harmless"": 61, ""timeout"": 0}', 'VirusTotal_Reputation': -346.0}",Scam,95
+4,AbuseIPDB,found,"{'AbuseIPDB_IP': '172.66.147.243', 'AbuseIPDB_Score': 0.0, 'AbuseIPDB_Reports': 4.0}",Scam,95
+4,PhishTank,error,"{'PhishTank_InDatabase': '', 'PhishTank_Verified': ''}",Scam,95
+4,URLhaus,no_results,"{'URLhaus_Threat': '', 'URLhaus_URL_Status': ''}",Scam,95
+5,Safe Browsing,not_checked,{'SafeBrowsing_Details': '[]'},Unavailable,0
+5,VirusTotal,not_checked,"{'VirusTotal_Detections': '{}', 'VirusTotal_Reputation': ''}",Unavailable,0
+5,AbuseIPDB,not_checked,"{'AbuseIPDB_IP': '', 'AbuseIPDB_Score': '', 'AbuseIPDB_Reports': ''}",Unavailable,0
+5,PhishTank,not_checked,"{'PhishTank_InDatabase': '', 'PhishTank_Verified': ''}",Unavailable,0
+5,URLhaus,not_checked,"{'URLhaus_Threat': '', 'URLhaus_URL_Status': ''}",Unavailable,0
+6,Safe Browsing,not_checked,{'SafeBrowsing_Details': '[]'},Scam,95
+6,VirusTotal,not_checked,"{'VirusTotal_Detections': '{}', 'VirusTotal_Reputation': ''}",Scam,95
+6,AbuseIPDB,not_checked,"{'AbuseIPDB_IP': '', 'AbuseIPDB_Score': '', 'AbuseIPDB_Reports': ''}",Scam,95
+6,PhishTank,not_checked,"{'PhishTank_InDatabase': '', 'PhishTank_Verified': ''}",Scam,95
+6,URLhaus,not_checked,"{'URLhaus_Threat': '', 'URLhaus_URL_Status': ''}",Scam,95

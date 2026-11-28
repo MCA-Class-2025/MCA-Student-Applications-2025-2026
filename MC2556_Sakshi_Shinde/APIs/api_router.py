@@ -38,23 +38,24 @@ def route_api(document_text: str, user_query: str, entities: dict[str,Any]|None=
     m=re.search(r"\b[A-Z]{3,12}\b", user_query or "")
     if fred and m: fred_series=[m.group(0)]
     elif fred: fred_series=["GDP"]
+    query_upper=(user_query or "").upper()
     base="USD"
     target="INR"
     if fx:
-        currencies=re.findall(r"\b[A-Z]{3}\b", user_query.upper())
+        currencies=re.findall(r"\b[A-Z]{3}\b", query_upper)
         if len(currencies)>=1: base=currencies[0]
         if len(currencies)>=2: target=currencies[1]
     wb_country="IND"
     wb_indicator="NY.GDP.MKTP.CD"
-    country_match=re.search(r"\b([A-Z]{2,3})\b", user_query.upper() or "")
+    country_match=re.search(r"\b([A-Z]{2,3})\b", query_upper)
     if country_match and country_match.group(1) in {"IN","IND","US","USA","GB","UK","CN","CHN"}:
         code=country_match.group(1)
         wb_country={"IN":"IND","IND":"IND","US":"USA","USA":"USA","GB":"GBR","UK":"GBR","CN":"CHN","CHN":"CHN"}.get(code,"IND")
-    indicator_match=re.search(r"\b[A-Z]{2}\.[A-Z0-9._]+\b", user_query.upper() or "")
+    indicator_match=re.search(r"\b[A-Z]{2}\.[A-Z0-9._]+\b", query_upper)
     if indicator_match:
         wb_indicator=indicator_match.group(0)
     av_symbol="IBM"
-    symbol_match=re.search(r"\b[A-Z]{1,5}\b", user_query.upper() or "")
+    symbol_match=re.search(r"\b[A-Z]{1,5}\b", query_upper)
     if alphavantage and symbol_match and symbol_match.group(0) not in {"USD","EUR","GBP","INR","GDP","CPI","API"}:
         av_symbol=symbol_match.group(0)
     return {
@@ -78,7 +79,7 @@ def fetch_external_context(
     exchangerate_api_key:str,
     alphavantage_api_key:str="",
 )->dict[str,str]:
-    from api_helpers import (
+    from APIs.api_helpers import (
         fetch_alpha_vantage_quote,
         fetch_fred_series,
         fetch_news_articles,

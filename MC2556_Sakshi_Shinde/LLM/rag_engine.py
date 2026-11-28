@@ -592,6 +592,31 @@ class LLMQueryService:
                     "your query terms."
                 )
 
+            # Use local Ollama LLM if available; otherwise fall back to deterministic synthesis
+            try:
+                from LLM.local_llm import (
+                    DEFAULT_MODEL,
+                    available as ollama_available,
+                    generate as ollama_generate,
+                )
+
+                if ollama_available():
+                    model_to_use = self.model_name or DEFAULT_MODEL
+                    ollama_answer = ollama_generate(
+                        question,
+                        context_str,
+                        model=model_to_use,
+                        temperature=temperature,
+                    )
+                    if ollama_answer:
+                        return (
+                            f"{ollama_answer}\n\n"
+                            f"*Generated locally via Ollama (`{model_to_use}`) "
+                            "from retrieved document context.*"
+                        )
+            except Exception:
+                pass
+
             synthesis = (
                 "**[Offline Mode Synthesis]**\n\n"
                 "I am running in local offline synthesis "
@@ -682,7 +707,27 @@ class LLMQueryService:
             except Exception as e:
                 return f"Error calling OpenAI API: {str(e)}"
 
-        return "**[Offline Mode]** API key required for this feature."
+        try:
+            from LLM.local_llm import (
+                DEFAULT_MODEL,
+                available as ollama_available,
+                generate as ollama_generate,
+            )
+
+            if ollama_available():
+                model_to_use = self.model_name or DEFAULT_MODEL
+                resp = ollama_generate(
+                    "Follow the instructions in the context.",
+                    prompt,
+                    model=model_to_use,
+                    temperature=temperature,
+                )
+                if resp:
+                    return resp
+        except Exception:
+            pass
+
+        return "**[Offline Mode]** Local Ollama runtime is not running and no cloud API key is active."
 
     # ========================================================
     # DOCUMENT FEATURES: questions, evaluation, summary

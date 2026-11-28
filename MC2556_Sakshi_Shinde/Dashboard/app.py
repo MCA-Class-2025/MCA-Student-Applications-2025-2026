@@ -1,11 +1,20 @@
+# FundFlow project path setup
 import os
+import sys
 import time
 import shutil
-import streamlit as st
+from pathlib import Path
+
 import numpy as np
+import streamlit as st
 from dotenv import load_dotenv
 
-load_dotenv()
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
+os.chdir(PROJECT_ROOT)
+
+load_dotenv(PROJECT_ROOT / ".env")
 
 def clean_api_key(value):
     if not value:
@@ -30,9 +39,11 @@ st.set_page_config(
 )
 
 # Import local modules
-from rag_engine import EmbeddingService, FAISSIndex, LLMQueryService
-from utils import apply_custom_css, render_metric_card, convert_history_to_text
-from api_helpers import (
+from LLM.rag_engine import EmbeddingService, FAISSIndex, LLMQueryService
+from LLM.document_processor import process_document
+from LLM.local_llm import DEFAULT_MODEL as OLLAMA_DEFAULT_MODEL, available as ollama_available
+from EDA.utils import apply_custom_css, render_metric_card, convert_history_to_text
+from APIs.api_helpers import (
     fetch_news_articles,
     fetch_fred_series,
     fetch_exchange_rates,
@@ -40,20 +51,30 @@ from api_helpers import (
     fetch_world_bank_indicator,
     fetch_alpha_vantage_quote,
 )
-from api_router import route_api, format_api_status_sidebar, build_combined_response, fetch_external_context
-from entity_extractor import extract_entities
-from dataset_dashboard import render_dataset_fusion_dashboard, load_fused_dataset
-from dataset_config import FUSED_DATASET_FILENAME
-from loan_intelligence import assess_applicant, dataset_risk_label, fusion_validation, fusion_validation_details
+from APIs.api_router import route_api, format_api_status_sidebar, build_combined_response, fetch_external_context
+from LLM.entity_extractor import extract_entities
+from Dashboard.dataset_dashboard import render_dataset_fusion_dashboard, load_fused_dataset
+from EDA.dataset_config import FUSED_DATASET_FILENAME
+from EDA.loan_intelligence import (
+    assess_applicant,
+    dataset_risk_label,
+    financial_health,
+    fusion_validation,
+    fusion_validation_details,
+)
 
 # 1. Apply Custom styling
 apply_custom_css()
 
-# 2. Setup paths
-WORKSPACE_DIR = os.path.dirname(os.path.abspath(__file__))
-TEMP_DIR = os.path.join(WORKSPACE_DIR, "temp_docs")
-INDEX_PATH = os.path.join(WORKSPACE_DIR, "faiss_index")
+# 2. Setup paths relative to project root
+WORKSPACE_DIR = str(PROJECT_ROOT)
+DOCS_DIR = PROJECT_ROOT / "Documents"
+TEMP_DIR = str(DOCS_DIR / "temp_docs")
+DATASET_DIR = PROJECT_ROOT / "dataset"
+INDEX_PATH = str(DATASET_DIR / "faiss_index")
+os.makedirs(DOCS_DIR, exist_ok=True)
 os.makedirs(TEMP_DIR, exist_ok=True)
+os.makedirs(DATASET_DIR, exist_ok=True)
 
 # 3. Initialize Session States
 if "chat_history" not in st.session_state:
@@ -140,7 +161,10 @@ with st.sidebar.expander("🔑 API Key Overrides (Optional)", expanded=False):
     st.caption("World Bank Open Data API does not require an API key.")
 
 st.sidebar.markdown("### 🧠 Answering Engine")
-st.sidebar.success("Local RAG / Offline Synthesis — no cloud LLM quota is required. Optional Ollama/Qwen support is available.")
+if ollama_available():
+    st.sidebar.success(f"Local Ollama detected (`{OLLAMA_DEFAULT_MODEL}`) — natural-language local RAG active.")
+else:
+    st.sidebar.success("Local RAG / Offline Synthesis — no cloud LLM quota is required. Optional Ollama/Qwen support is available.")
 embed_provider = "Local (all-MiniLM-L6-v2)"
 embed_api_key = None
 embed_model = "all-MiniLM-L6-v2"
@@ -176,6 +200,8 @@ if st.sidebar.button("🧹 Reset Database & Chat", use_container_width=True):
     st.session_state.last_routing = None
     st.session_state.generated_questions = []
     st.session_state.document_full_text = ""
+    st.session_state.doc_summary = ""
+    st.session_state.answer_evaluation = ""
     st.toast("Database and history cleared successfully!", icon="🗑️")
     st.rerun()
 
@@ -198,10 +224,80 @@ current_config = {
     "chunk_overlap": chunk_overlap,
 }
 
+def _indexed_sources(index_obj) -> list[str]:
+    """Return sorted unique source filenames stored inside a FAISSIndex."""
+    if index_obj is None or not getattr(index_obj, "documents", None):
+        return []
+    sources = {
+        doc["metadata"]["source"]
+        for doc in index_obj.documents
+        if isinstance(doc, dict) and doc.get("metadata", {}).get("source")
+    }
+    return sorted(sources)
+
+
+def _save_uploaded_files(uploaded_files) -> list[Path]:
+    """Persist Streamlit UploadedFile objects into Documents/temp_docs."""
+    saved = []
+    for up in uploaded_files or []:
+        dest = Path(TEMP_DIR) / Path(up.name).name
+        dest.write_bytes(up.getbuffer())
+        saved.append(dest)
+    return saved
+
+
+def _collect_knowledge_files(include_reference_docs: bool = True) -> list[Path]:
+    """Collect indexable files from Documents/ and Documents/temp_docs/."""
+    files = []
+    if include_reference_docs and DOCS_DIR.is_dir():
+        files.extend(
+            p for p in sorted(DOCS_DIR.iterdir())
+            if p.is_file() and not p.name.startswith(".")
+        )
+    temp_path = Path(TEMP_DIR)
+    if temp_path.is_dir():
+        files.extend(
+            p for p in sorted(temp_path.iterdir())
+            if p.is_file() and not p.name.startswith(".")
+        )
+    return files
+
+
+def _build_or_update_index(files_to_process: list[Path], append: bool = False) -> tuple[int, int]:
+    """Extract, chunk, embed, and store documents into FAISS at INDEX_PATH."""
+    all_chunks = []
+    for fpath in files_to_process:
+        all_chunks.extend(
+            process_document(str(fpath), chunk_size=chunk_size, chunk_overlap=chunk_overlap)
+        )
+    if not all_chunks:
+        return 0, 0
+
+    embedding_svc = EmbeddingService(provider="local", api_key=embed_api_key, model_name=embed_model)
+    embeddings = embedding_svc.get_embeddings([c["text"] for c in all_chunks], is_query=False)
+
+    if append and st.session_state.faiss_index is not None and st.session_state.faiss_index.dimension == embedding_svc.dimension:
+        faiss_idx = st.session_state.faiss_index
+    else:
+        faiss_idx = FAISSIndex(dimension=embedding_svc.dimension)
+
+    faiss_idx.add_documents(all_chunks, embeddings)
+    faiss_idx.save(INDEX_PATH)
+
+    st.session_state.faiss_index = faiss_idx
+    st.session_state.processed_files = _indexed_sources(faiss_idx)
+    st.session_state.total_chunks = len(faiss_idx.documents)
+    st.session_state.active_embed_config = current_config
+    st.session_state.document_full_text = " ".join(
+        d["text"] for d in faiss_idx.documents[:50]
+    )
+    return len(files_to_process), len(all_chunks)
+
+
 if st.session_state.faiss_index is None and os.path.exists(INDEX_PATH + ".index"):
     try:
         st.session_state.faiss_index = FAISSIndex.load(INDEX_PATH)
-        st.session_state.processed_files = os.listdir(TEMP_DIR)
+        st.session_state.processed_files = _indexed_sources(st.session_state.faiss_index) or os.listdir(TEMP_DIR)
         st.session_state.total_chunks = len(st.session_state.faiss_index.documents)
         st.session_state.active_embed_config = current_config
         if not st.session_state.document_full_text and st.session_state.faiss_index.documents:
@@ -217,9 +313,9 @@ main_tab_kb, main_tab_loan, main_tab_dataset = st.tabs(["📚 Knowledge Base & C
 with main_tab_loan:
     st.markdown("# 🏦 Loan Intelligence Center")
     st.caption("Transparent loan assessment, explainable risk, and interactive risk analytics.")
-    fused_path = os.path.join(WORKSPACE_DIR, FUSED_DATASET_FILENAME)
+    fused_path = str(PROJECT_ROOT / FUSED_DATASET_FILENAME)
     if not os.path.exists(fused_path):
-        st.error(f"Missing {FUSED_DATASET_FILENAME} in the project root.")
+        st.error(f"Missing {FUSED_DATASET_FILENAME} at {fused_path}.")
     else:
         loan_df = load_fused_dataset(fused_path)
         # Add the analytical risk label once per dataset load.
@@ -248,23 +344,34 @@ with main_tab_loan:
                 in_emp = st.selectbox("Self Employed", ["No", "Yes"])
                 st.markdown("**Assessment uses:** CIBIL, income, loan burden, assets, term and dependents.")
             if st.button("🔎 Assess Loan", type="primary", use_container_width=True):
-                result=assess_applicant(in_cibil,in_income,in_loan,in_term,in_dep,in_edu,in_emp,in_assets)
-                c1,c2,c3=st.columns(3)
+                result = assess_applicant(in_cibil, in_income, in_loan, in_term, in_dep, in_edu, in_emp, in_assets)
+                health = financial_health(in_cibil, in_income, in_loan, in_dep, in_assets)
+                c1, c2, c3, c4 = st.columns(4)
                 c1.metric("Eligibility Score", f"{result['score']:.1f}/100")
                 c2.metric("Risk Level", result["risk_level"])
                 c3.metric("Estimated Status", result["decision"])
-                st.progress(result["score"]/100)
-                x,y=st.columns(2)
+                c4.metric("Financial Health", f"{health['score']:.1f}/100 ({health['label']})")
+                st.progress(result["score"] / 100)
+                x, y = st.columns(2)
                 with x:
                     st.markdown("#### ✅ Positive Factors")
-                    for item in result["positive"] or ["No major positive factor identified."]: st.write("• "+item)
+                    for item in result["positive"] or ["No major positive factor identified."]:
+                        st.write("• " + item)
                 with y:
                     st.markdown("#### ⚠️ Risk Factors")
-                    for item in result["risks"] or ["No major risk factor identified."]: st.write("• "+item)
+                    for item in result["risks"] or ["No major risk factor identified."]:
+                        st.write("• " + item)
+                st.markdown("#### 💡 Financial Health Breakdown")
+                h1, h2, h3, h4 = st.columns(4)
+                h1.metric("Credit Score Component", f"{health['credit']:.1f}/100")
+                h2.metric("Debt Burden Component", f"{health['burden']:.1f}/100")
+                h3.metric("Income Stability", f"{health['stability']:.1f}/100")
+                h4.metric("Asset Backing", f"{health['asset']:.1f}/100")
                 st.markdown(f"**Loan-to-income ratio:** {result['loan_to_income']:.2f}")
                 st.caption("The score is a transparent project heuristic, not a regulated credit score or guaranteed approval.")
 
         with loan_tab2:
+            import plotly.express as px
             st.markdown("### 📊 Interactive Risk Dashboard")
             risk_filter=st.multiselect("Risk Levels", ["LOW","MEDIUM","HIGH"], default=["LOW","MEDIUM","HIGH"])
             view=loan_df[loan_df["analytical_risk"].isin(risk_filter)].copy()
@@ -276,17 +383,13 @@ with main_tab_loan:
             if len(view):
                 c1,c2=st.columns(2)
                 with c1:
-                    if 'plotly.express' in globals() and False: pass
-                    import plotly.express as px
                     fig=px.scatter(view,x="cibil_score",y="loan_amount",color="analytical_risk",hover_data=["loan_id","loan_status","income_annum"])
                     fig.update_layout(title="CIBIL vs Loan Amount")
                     st.plotly_chart(fig,use_container_width=True)
                 with c2:
-                    import plotly.express as px
                     counts=view["analytical_risk"].value_counts().rename_axis("risk").reset_index(name="count")
                     fig=px.bar(counts,x="risk",y="count",title="Risk Distribution")
                     st.plotly_chart(fig,use_container_width=True)
-                import plotly.express as px
                 grouped=(view.assign(_approved=(view["loan_status"]=="Approved").astype(int))
                          .groupby("analytical_risk",as_index=False)["_approved"].mean()
                          .rename(columns={"_approved":"approval_rate"}))
@@ -301,7 +404,7 @@ with main_tab_loan:
             st.markdown("### 🔐 Fusion Validation — Complete Dataset Fusion Report")
             st.info(
                 "This page explains **exactly how the two source datasets were fused** into "
-                "`FundFlow_fused_dataset.csv`. Use this report to demonstrate the fusion methodology to your teacher."
+                "`dataset/FundFlow_fused_dataset.csv`. Use this report to demonstrate the fusion methodology to your teacher."
             )
 
             v = fusion_validation(loan_df)
@@ -388,7 +491,7 @@ with main_tab_loan:
             st.caption(
                 f"These rows share fusion key `{details['fusion_key_example']}`. "
                 "They keep their individual loan details but receive the **same aggregated risk statistics** "
-                "from Loan.csv because they belong to the same segment."
+                "from dataset/Loan.csv because they belong to the same segment."
             )
             if len(details["sample_rows"]):
                 st.dataframe(details["sample_rows"], use_container_width=True)
@@ -399,13 +502,13 @@ with main_tab_loan:
                 """
 ```mermaid
 flowchart LR
-    A["loan_approval_dataset.csv<br/>4,269 loan applications"] --> C["Create fusion_key<br/>DEP_n_EDU_GROUP"]
-    B["Loan.csv<br/>~20,000 risk records"] --> D["Create same fusion_key"]
+    A["dataset/loan_approval_dataset.csv<br/>4,269 loan applications"] --> C["Create fusion_key<br/>DEP_n_EDU_GROUP"]
+    B["dataset/Loan.csv<br/>~20,000 risk records"] --> D["Create same fusion_key"]
     D --> E["GROUP BY fusion_key<br/>Compute averages"]
     E --> F["Aggregated risk features<br/>risk_avg_score, risk_avg_dti, etc."]
     C --> G["LEFT JOIN on fusion_key"]
     F --> G
-    G --> H["FundFlow_fused_dataset.csv<br/>4,269 enriched rows"]
+    G --> H["dataset/FundFlow_fused_dataset.csv<br/>4,269 enriched rows"]
 ```
 """
             )
@@ -451,8 +554,60 @@ with main_tab_kb:
             "green",
         )
 
+    # Section: Document Upload & Vector Database Construction
+    st.markdown("### 📄 1. Upload Documents & Build Knowledge Base")
+    uploaded_files = st.file_uploader(
+        "Upload PDF, DOCX, TXT, MD, CSV, JSON, or Image files",
+        type=["pdf", "docx", "doc", "txt", "md", "csv", "json", "png", "jpg", "jpeg"],
+        accept_multiple_files=True,
+    )
+
+    available_files = _collect_knowledge_files(include_reference_docs=True)
+    with st.expander(f"📁 Available Knowledge Files ({len(available_files)})", expanded=False):
+        if available_files:
+            for fp in available_files:
+                st.caption(f"• `{fp.relative_to(PROJECT_ROOT)}` ({fp.stat().st_size:,} bytes)")
+        else:
+            st.caption("No files found in `Documents/` or `Documents/temp_docs/` yet.")
+
+    idx_col1, idx_col2 = st.columns(2)
+    with idx_col1:
+        if st.button("➕ Process & Add New Files to Index", use_container_width=True):
+            saved = _save_uploaded_files(uploaded_files)
+            all_files = _collect_knowledge_files(include_reference_docs=True)
+            already_indexed = set(st.session_state.processed_files)
+            new_files = [f for f in all_files if f.name not in already_indexed]
+            if not new_files and saved:
+                # Re-index explicitly uploaded files if they share a name with an existing source
+                new_files = saved
+            if not new_files:
+                st.info("No new unindexed files found. Upload a document, fetch API data below, or use Rebuild Vector Database.")
+            else:
+                with st.spinner(f"Extracting, chunking, and embedding {len(new_files)} file(s)..."):
+                    n_files, n_chunks = _build_or_update_index(new_files, append=True)
+                if n_chunks > 0:
+                    st.success(f"Added {n_chunks} chunks from {n_files} file(s) to the FAISS index.")
+                    st.rerun()
+                else:
+                    st.warning("No extractable text was found in the selected file(s).")
+
+    with idx_col2:
+        if st.button("🔨 Rebuild Vector Database", type="primary", use_container_width=True):
+            _save_uploaded_files(uploaded_files)
+            all_files = _collect_knowledge_files(include_reference_docs=True)
+            if not all_files:
+                st.warning("No documents or ingested API files found to index. Upload a PDF or fetch API data first.")
+            else:
+                with st.spinner(f"Rebuilding FAISS index from {len(all_files)} file(s)..."):
+                    n_files, n_chunks = _build_or_update_index(all_files, append=False)
+                if n_chunks > 0:
+                    st.success(f"Rebuilt FAISS index with {n_chunks} chunks across {n_files} file(s).")
+                    st.rerun()
+                else:
+                    st.warning("No extractable text was found in the files.")
+
     # Section: Live API Ingestion Portals
-    st.markdown("### 🌐 1. Ingest Live Knowledge (Configured APIs)")
+    st.markdown("### 🌐 2. Ingest Live Knowledge (Configured APIs)")
     tab1, tab2, tab3, tab4, tab5 = st.tabs([
         "📰 NewsAPI", "📈 FRED", "💱 ExchangeRate", "🌍 World Bank", "📊 Alpha Vantage"
     ])
@@ -533,7 +688,7 @@ with main_tab_kb:
         st.caption("Requires ALPHAVANTAGE_API_KEY in your .env file (free tier: 25 requests/day).")
 
     # Section: Chat Interface with automatic API routing
-    st.markdown("### 💬 2. Chat with your Knowledge Base")
+    st.markdown("### 💬 3. Chat with your Knowledge Base")
 
     for message in st.session_state.chat_history:
         with st.chat_message(message["role"]):
@@ -555,7 +710,7 @@ with main_tab_kb:
 
         if st.session_state.faiss_index is None:
             with st.chat_message("assistant"):
-                fallback_ans = "⚠️ The Vector Database is empty. Please ingest live knowledge from the API tabs above and build the vector database first."
+                fallback_ans = "⚠️ The Vector Database is empty. Please upload documents or ingest live knowledge from the API tabs above, then build the vector database first."
                 st.markdown(fallback_ans)
             st.session_state.chat_history.append({"role": "assistant", "content": fallback_ans})
         else:
@@ -572,7 +727,8 @@ with main_tab_kb:
                     doc_text = st.session_state.document_full_text or " ".join(d["text"] for d in retrieved_docs)
 
                     # MAJOR CHANGE: Automatic API routing replaces manual LLM selection
-                    routing = route_api(doc_text, user_query)
+                    entities = extract_entities(doc_text, user_query)
+                    routing = route_api(doc_text, user_query, entities=entities)
                     st.session_state.last_routing = routing
 
                     # Chatbot answering is always local/offline. Gemini/OpenAI are not used here.

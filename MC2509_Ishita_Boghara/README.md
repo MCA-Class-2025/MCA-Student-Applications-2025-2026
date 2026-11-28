@@ -30,7 +30,7 @@ The project also includes a Data Science and Analytics workflow for preparing, c
 
 | AI Companion | Scene Visualizer |
 |---|---|
-| ![AI Chat](screenshots/01-ai-companion-chat.png) | ![Scene Visualizer](screenshots/02-scene-visualizer.png) |
+| ![AI Chat](screenshots/01-homepage.png) | ![Scene Visualizer](screenshots/02-scene-visualizer.png) |
 
 | Recommendations | Book vs Movie |
 |---|---|

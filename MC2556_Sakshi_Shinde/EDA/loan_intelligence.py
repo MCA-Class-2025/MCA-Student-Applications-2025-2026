@@ -112,10 +112,10 @@ def fusion_validation_details(df: pd.DataFrame) -> dict:
 
     return {
         **v,
-        "source_primary": "loan_approval_dataset.csv",
+        "source_primary": "dataset/loan_approval_dataset.csv",
         "source_primary_desc": "Primary loan-application dataset with one row per applicant (loan_id, income, CIBIL, assets, loan_status).",
         "source_primary_rows": v["rows"],
-        "source_secondary": "Loan.csv",
+        "source_secondary": "dataset/Loan.csv",
         "source_secondary_desc": "Secondary financial-risk dataset with detailed borrower profiles (credit score, DTI, risk score, approval history).",
         "source_secondary_rows": "~20,000",
         "fusion_method": "Key-based LEFT JOIN with pre-aggregation",
@@ -127,7 +127,7 @@ def fusion_validation_details(df: pd.DataFrame) -> dict:
             else "Number of dependents + education group"
         ),
         "join_type": "LEFT JOIN (keep every loan application; attach matching risk segment statistics)",
-        "aggregation_rule": "Group Loan.csv rows by the same fusion_key, then compute mean (average) for each risk metric.",
+        "aggregation_rule": "Group dataset/Loan.csv rows by the same fusion_key, then compute mean (average) for each risk metric.",
         "why_no_row_explosion": (
             "Risk data is aggregated BEFORE joining. Each loan application gets one enriched row "
             "instead of multiplying rows through a many-to-many join."
@@ -144,8 +144,8 @@ def fusion_validation_details(df: pd.DataFrame) -> dict:
                 "step": 1,
                 "title": "Load the two source datasets",
                 "detail": (
-                    "Dataset A (loan_approval_dataset.csv) contains individual loan applications. "
-                    "Dataset B (Loan.csv) contains broader financial-risk records with credit and debt metrics."
+                    "Dataset A (dataset/loan_approval_dataset.csv) contains individual loan applications. "
+                    "Dataset B (dataset/Loan.csv) contains broader financial-risk records with credit and debt metrics."
                 ),
             },
             {
@@ -161,7 +161,7 @@ def fusion_validation_details(df: pd.DataFrame) -> dict:
                 "step": 3,
                 "title": "Aggregate the risk dataset by fusion key",
                 "detail": (
-                    "All Loan.csv records sharing a fusion key are grouped together. "
+                    "All dataset/Loan.csv records sharing a fusion key are grouped together. "
                     "For each group, averages are computed: risk score, credit score, income, loan amount, "
                     "DTI ratios, approval rate, net worth, and savings. "
                     "The count of records in each group is stored in `risk_segment_records`."
@@ -171,7 +171,7 @@ def fusion_validation_details(df: pd.DataFrame) -> dict:
                 "step": 4,
                 "title": "LEFT JOIN loan applications with aggregated risk features",
                 "detail": (
-                    "Each row from loan_approval_dataset.csv is kept. "
+                    "Each row from dataset/loan_approval_dataset.csv is kept. "
                     "Matching aggregated risk statistics are attached using the fusion key. "
                     "If multiple loan applicants share the same segment, they receive the same risk averages."
                 ),
@@ -180,7 +180,7 @@ def fusion_validation_details(df: pd.DataFrame) -> dict:
                 "step": 5,
                 "title": "Validate the fused output",
                 "detail": (
-                    f"Final file: FundFlow_fused_dataset.csv with {v['rows']:,} rows and {v['columns']} columns. "
+                    f"Final file: dataset/FundFlow_fused_dataset.csv with {v['rows']:,} rows and {v['columns']} columns. "
                     f"Validation checks: no null fusion keys, no duplicate rows, "
                     f"{v['unique_keys']:,} unique segments, one row per original loan application."
                 ),

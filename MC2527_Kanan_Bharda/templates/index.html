@@ -1,0 +1,354 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ScamShield AI | Security Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+
+<body>
+<div class="app-layout">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+        <div class="brand">
+            <div class="brand-icon"><i class="fa-solid fa-shield-halved"></i></div>
+            <div>
+                <h2>ScamShield<span>AI</span></h2>
+                <small>THREAT INTELLIGENCE</small>
+            </div>
+        </div>
+
+        <div class="nav-label">WORKSPACE</div>
+        <nav class="navigation">
+            <a href="#overview" class="nav-link active">
+                <i class="fa-solid fa-grid-2"></i> Overview
+            </a>
+            <a href="#scanner" class="nav-link">
+                <i class="fa-solid fa-magnifying-glass-chart"></i> Scam Scanner
+            </a>
+            <a href="#api-intelligence" class="nav-link">
+                <i class="fa-solid fa-globe"></i> API Intelligence
+            </a>
+            <a href="#analytics" class="nav-link">
+                <i class="fa-solid fa-chart-line"></i> EDA & Analytics
+            </a>
+            <a href="#data-fusion" class="nav-link">
+                <i class="fa-solid fa-database"></i> Data Fusion
+            </a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <div class="security-status">
+                <span class="status-dot"></span>
+                <div>
+                    <strong>Protection System</strong>
+                    <small>Scanner interface ready</small>
+                </div>
+            </div>
+            <div class="sidebar-footer">MCA PROJECT · 2026</div>
+        </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <!-- TOP BAR -->
+        <header class="topbar" id="overview">
+            <div>
+                <p class="eyebrow">CYBERSECURITY / OVERVIEW</p>
+                <h1>Security Dashboard</h1>
+                <p class="topbar-subtitle">AI-powered scam detection and threat intelligence platform.</p>
+            </div>
+            <div class="topbar-right">
+                <div class="live-indicator">
+                    <span class="status-dot"></span> SYSTEM READY
+                </div>
+                <div class="profile-icon"><i class="fa-solid fa-user-shield"></i></div>
+            </div>
+        </header>
+
+        <!-- INTRO BANNER -->
+        <section class="welcome-banner">
+            <div class="welcome-content">
+                <span class="banner-tag"><i class="fa-solid fa-lock"></i> AI SECURITY PLATFORM</span>
+                <h2>Stay one step ahead of <span>digital scams.</span></h2>
+                <p>Analyse suspicious messages using Gemini AI and five external security intelligence sources.</p>
+                <a href="#scanner" class="primary-link">
+                    Start a security scan <i class="fa-solid fa-arrow-right"></i>
+                </a>
+            </div>
+            <div class="banner-art">
+                <div class="orbit orbit-one"></div>
+                <div class="orbit orbit-two"></div>
+                <div class="shield-large"><i class="fa-solid fa-shield-halved"></i></div>
+                <div class="orbit-dot dot-one"></div>
+                <div class="orbit-dot dot-two"></div>
+            </div>
+        </section>
+
+        <!-- OVERVIEW CARDS -->
+        <section class="section-block">
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow">PLATFORM MODULES</p>
+                    <h2>Threat detection ecosystem</h2>
+                </div>
+                <span class="section-note">Five security APIs + Gemini AI</span>
+            </div>
+
+            <div class="overview-grid">
+                <article class="overview-card">
+                    <div class="overview-icon purple"><i class="fa-solid fa-brain"></i></div>
+                    <div class="overview-card-title">Gemini AI</div>
+                    <p>Message classification, risk scoring and explanation.</p>
+                    <span class="module-label">LLM ANALYSIS</span>
+                </article>
+
+                <article class="overview-card">
+                    <div class="overview-icon blue"><i class="fa-solid fa-shield-virus"></i></div>
+                    <div class="overview-card-title">Safe Browsing</div>
+                    <p>Checks URLs against known web threats.</p>
+                    <span class="module-label">URL SECURITY</span>
+                </article>
+
+                <article class="overview-card">
+                    <div class="overview-icon cyan"><i class="fa-solid fa-virus"></i></div>
+                    <div class="overview-card-title">VirusTotal</div>
+                    <p>Checks URL reputation and detection results.</p>
+                    <span class="module-label">THREAT SCANNING</span>
+                </article>
+
+                <article class="overview-card">
+                    <div class="overview-icon orange"><i class="fa-solid fa-network-wired"></i></div>
+                    <div class="overview-card-title">AbuseIPDB</div>
+                    <p>Checks IP abuse confidence and report data.</p>
+                    <span class="module-label">IP REPUTATION</span>
+                </article>
+
+                <article class="overview-card">
+                    <div class="overview-icon green"><i class="fa-solid fa-fish"></i></div>
+                    <div class="overview-card-title">PhishTank</div>
+                    <p>Checks suspicious URLs against phishing data.</p>
+                    <span class="module-label">PHISHING CHECK</span>
+                </article>
+
+                <article class="overview-card">
+                    <div class="overview-icon red"><i class="fa-solid fa-bug"></i></div>
+                    <div class="overview-card-title">URLhaus</div>
+                    <p>Checks URLs associated with malware distribution.</p>
+                    <span class="module-label">MALWARE INTELLIGENCE</span>
+                </article>
+            </div>
+        </section>
+
+        <!-- SCANNER -->
+        <section class="section-block" id="scanner">
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow">GEMINI AI + SECURITY APIS</p>
+                    <h2>Scam message scanner</h2>
+                    <p class="section-description">Submit a suspicious SMS, email or message for analysis.</p>
+                </div>
+                <span class="live-indicator"><span class="status-dot"></span> READY TO SCAN</span>
+            </div>
+
+            <div class="scanner-card">
+                <div class="scanner-card-header">
+                    <div class="scanner-heading-icon"><i class="fa-solid fa-magnifying-glass"></i></div>
+                    <div>
+                        <h3>New security analysis</h3>
+                        <p>Enter the message and optional suspicious URL below.</p>
+                    </div>
+                </div>
+
+                <label for="message">MESSAGE / SMS / EMAIL</label>
+                <textarea id="message" placeholder="Paste the suspicious message here..."></textarea>
+
+                <label for="url">SUSPICIOUS URL <span class="optional">(OPTIONAL)</span></label>
+                <input id="url" type="url" placeholder="https://example.com">
+
+                <div class="scanner-actions">
+                    <p><i class="fa-solid fa-lock"></i> Your analysis uses connected security services.</p>
+                    <button id="analyzeBtn" onclick="analyzeMessage()">
+                        <i class="fa-solid fa-shield-halved"></i> Analyze Message
+                    </button>
+                </div>
+                <p id="error" class="error"></p>
+            </div>
+
+            <!-- EXISTING RESULT IDs PRESERVED -->
+            <section id="result" class="result hidden">
+                <div class="result-heading">
+                    <div>
+                        <p class="eyebrow">ANALYSIS COMPLETE</p>
+                        <h2>Threat assessment</h2>
+                    </div>
+                    <div id="spinner" class="spinner hidden"></div>
+                </div>
+
+                <div class="risk-overview">
+                    <div>
+                        <span class="result-label">AI CLASSIFICATION</span>
+                        <div id="classification" class="classification">—</div>
+                    </div>
+                    <div class="risk-score-box">
+                        <span class="result-label">RISK SCORE</span>
+                        <h2><span id="score">0</span><small>/100</small></h2>
+                    </div>
+                </div>
+
+                <div class="result-grid">
+                    <div class="result-panel">
+                        <h3><i class="fa-solid fa-circle-exclamation"></i> Detection reasons</h3>
+                        <ul id="reasons"></ul>
+                    </div>
+                    <div class="result-panel">
+                        <h3><i class="fa-solid fa-magnifying-glass"></i> Suspicious phrases</h3>
+                        <ul id="phrases"></ul>
+                    </div>
+                </div>
+
+                <div class="result-panel explanation-panel">
+                    <h3><i class="fa-solid fa-brain"></i> Gemini AI explanation</h3>
+                    <p id="explanation"></p>
+                    <div class="recommendation" id="recommendation"></div>
+                </div>
+
+                <div class="result-panel" id="api-intelligence">
+                    <div class="panel-heading">
+                        <div>
+                            <h3><i class="fa-solid fa-globe"></i> External API evidence</h3>
+                            <p>Results returned by the five security services.</p>
+                        </div>
+                    </div>
+                    <div id="apiCards" class="api-grid"></div>
+                </div>
+            </section>
+        </section>
+
+        <!-- API INTELLIGENCE -->
+        <section class="section-block">
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow">MULTI-SOURCE VERIFICATION</p>
+                    <h2>API intelligence network</h2>
+                    <p class="section-description">Each service contributes a different type of security evidence.</p>
+                </div>
+            </div>
+
+            <div class="api-info-grid">
+                <div class="api-info-card"><i class="fa-solid fa-shield-virus"></i><strong>Google Safe Browsing</strong><span>Dangerous URL detection</span></div>
+                <div class="api-info-card"><i class="fa-solid fa-virus"></i><strong>VirusTotal</strong><span>Multi-engine URL reputation</span></div>
+                <div class="api-info-card"><i class="fa-solid fa-network-wired"></i><strong>AbuseIPDB</strong><span>IP abuse intelligence</span></div>
+                <div class="api-info-card"><i class="fa-solid fa-fish"></i><strong>PhishTank</strong><span>Phishing URL database</span></div>
+                <div class="api-info-card"><i class="fa-solid fa-bug"></i><strong>URLhaus</strong><span>Malware URL intelligence</span></div>
+            </div>
+        </section>
+
+        <!-- EDA -->
+        <section class="section-block" id="analytics">
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow">EXPLORATORY DATA ANALYSIS</p>
+                    <h2>Data analytics & visualizations</h2>
+                    <p class="section-description">Visualizations generated by your existing EDA script.</p>
+                </div>
+                <span class="section-note">Source: fused_dataset.csv</span>
+            </div>
+
+            <div class="chart-grid">
+                <article class="chart-card">
+                    <h3>Scam vs Legitimate</h3>
+                    <p>Message classification distribution</p>
+                    <img src="{{ url_for('static', filename='outputs/01_scam_classification.png') }}" alt="Scam versus legitimate graph">
+                </article>
+
+                <article class="chart-card">
+                    <h3>Risk Score Distribution</h3>
+                    <p>Gemini AI risk score analysis</p>
+                    <img src="{{ url_for('static', filename='outputs/02_risk_distribution.png') }}" alt="Risk score distribution graph">
+                </article>
+
+                <article class="chart-card">
+                    <h3>Risk Categories</h3>
+                    <p>Low, medium and high risk</p>
+                    <img src="{{ url_for('static', filename='outputs/03_risk_categories.png') }}" alt="Risk categories graph">
+                </article>
+
+                <article class="chart-card">
+                    <h3>API Response Comparison</h3>
+                    <p>Usable responses from security APIs</p>
+                    <img src="{{ url_for('static', filename='outputs/04_api_comparison.png') }}" alt="API comparison graph">
+                </article>
+
+                <article class="chart-card">
+                    <h3>Missing Values Analysis</h3>
+                    <p>Dataset completeness</p>
+                    <img src="{{ url_for('static', filename='outputs/05_missing_values.png') }}" alt="Missing values graph">
+                </article>
+
+                <article class="chart-card">
+                    <h3>AbuseIPDB Score</h3>
+                    <p>IP abuse confidence score analysis</p>
+                    <img src="{{ url_for('static', filename='outputs/06_abuseipdb_score.png') }}" alt="AbuseIPDB score graph">
+                </article>
+
+                <article class="chart-card">
+                    <h3>VirusTotal Detections</h3>
+                    <p>Malicious detection analysis</p>
+                    <img src="{{ url_for('static', filename='outputs/07_virustotal_detections.png') }}" alt="VirusTotal detections graph">
+                </article>
+
+                <article class="chart-card">
+                    <h3>Correlation Heatmap</h3>
+                    <p>Relationships between numeric features</p>
+                    <img src="{{ url_for('static', filename='outputs/08_correlation_heatmap.png') }}" alt="Correlation heatmap">
+                </article>
+            </div>
+            <p class="chart-note"><i class="fa-solid fa-circle-info"></i> Graphs appear when the corresponding PNG files exist in the dashboard's static/outputs folder.</p>
+        </section>
+
+        <!-- DATA FUSION -->
+        <section class="section-block" id="data-fusion">
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow">DATA INTEGRATION</p>
+                    <h2>Data fusion & dataset</h2>
+                    <p class="section-description">Your existing data-fusion output combines analysis records and API evidence.</p>
+                </div>
+            </div>
+
+            <div class="fusion-card">
+                <div class="fusion-icon"><i class="fa-solid fa-database"></i></div>
+                <div class="fusion-content">
+                    <h3>ScamShield fused dataset</h3>
+                    <p>The fusion process combines the original scan records with five API evidence sources and prepares a structured Excel workbook.</p>
+                    <div class="sheet-tags">
+                        <span><i class="fa-solid fa-table"></i> Fused_Data</span>
+                        <span><i class="fa-solid fa-list-check"></i> API_Evidence</span>
+                        <span><i class="fa-solid fa-clipboard-check"></i> Data_Quality</span>
+                        <span><i class="fa-solid fa-book"></i> Data_Dictionary</span>
+                    </div>
+                    <p class="file-location"><i class="fa-solid fa-folder-open"></i> data/ScamShield_Fused_Dataset.xlsx</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- FOOTER -->
+        <footer class="footer">
+            <div class="footer-brand"><i class="fa-solid fa-shield-halved"></i> ScamShield AI</div>
+            <p>AI-powered scam detection and security intelligence · MCA Project 2026</p>
+        </footer>
+
+    </main>
+</div>
+
+<script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>

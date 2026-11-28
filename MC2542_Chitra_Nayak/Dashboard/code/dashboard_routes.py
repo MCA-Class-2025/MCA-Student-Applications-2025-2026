@@ -165,6 +165,22 @@ def relationship(numeric, x, y):
             'points': [{'x': float(a), 'y': float(b)} for a, b in pair.itertuples(index=False, name=None)]}
 
 
+def spatial_analysis(df):
+    countries = ['India', 'China', 'United States', 'United Kingdom', 'Germany',
+                 'Japan', 'Canada', 'Australia', 'France', 'Brazil']
+    fields = ['title', 'abstract', 'description', 'dataset_description', 'publication_name']
+    text = df[fields].fillna('').astype(str).agg(' '.join, axis=1)
+    years = pd.to_numeric(df['year'], errors='coerce')
+    rows = []
+    for country in countries:
+        mask = text.str.contains(r'\b' + country + r'\b', case=False, regex=True)
+        counts = years[mask].dropna().astype(int).value_counts().sort_index()
+        rows.append({'name': country, 'value': int(mask.sum()),
+                     'years': {str(k): int(v) for k, v in counts.items()},
+                     'unknown_year': int(years[mask].isna().sum())})
+    return rows
+
+
 @dashboard_bp.route('/api/dashboard/analytics', methods=['GET'])
 def dashboard_analytics():
     try:
@@ -206,7 +222,7 @@ def dashboard_analytics():
             insights.append({'finding': f"Relationship between {rel['x']} and {rel['y']}",
                              'evidence': f"Pearson r = {r:.3f}; paired records = {rel['count']}." if r is not None else f"Paired records = {rel['count']}; correlation unavailable.",
                              'interpretation': ('Positive association.' if r > 0 else 'Negative association.' if r < 0 else 'No linear association.') + ' This does not establish causation.' if r is not None else 'Insufficient variation or paired data to establish a relationship.'})
-        return jsonify(success=True, quality=quality, descriptive_statistics=stats,
+        return jsonify(success=True, spatial=spatial_analysis(df), quality=quality, descriptive_statistics=stats,
                        relationships=relationships, correlation_heatmap=heatmap,
                        correlation_fields=heat_fields, before_after={'before': before, 'after': after,
                        'new_fields': new_fields, 'net_records_added': after['records'] - before['records'],

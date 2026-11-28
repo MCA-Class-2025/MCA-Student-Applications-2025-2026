@@ -1,0 +1,42 @@
+@'
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+
+# Virtual environments
+venv/
+.venv/
+
+# Secrets and environment variables
+.env
+.env.*
+!.env.example
+.streamlit/secrets.toml
+
+# Local databases
+*.db
+*.sqlite
+*.sqlite3
+
+# Logs and temporary files
+*.log
+*.tmp
+*.bak
+.DS_Store
+
+# Local archives and backups
+ARCHIVE/
+
+# Private consent records
+data/consented_*.csv
+
+# Generated RAG indexes and metadata
+data/faiss_index.index
+data/metadata.pkl
+data/indexed_files.json
+
+# Local knowledge-base documents
+knowledge_base/pdf/
+'@ | Set-Content .\.gitignore

@@ -96,19 +96,19 @@ Analysis includes:
 
 ### EDA Visualizations
 
-![Missing Values](eda_outputs/01_missing_values.png)
+![Missing Values](screenshots/eda_outputs/01_missing_values.png)
 
-![Top Categories](eda_outputs/02_top_categories.png)
+![Top Categories](screenshots/eda_outputs/02_top_categories.png)
 
-![Average Rating](eda_outputs/03_average_rating_distribution.png)
+![Average Rating](screenshots/eda_outputs/03_average_rating_distribution.png)
 
-![Publication Trends](eda_outputs/05_published_year_distribution.png)
+![Publication Trends](screenshots/eda_outputs/05_published_year_distribution.png)
 
-![Correlation Matrix](eda_outputs/07_correlation_matrix.png)
+![Correlation Matrix](screenshots/eda_outputs/07_correlation_matrix.png)
 
-![API Source Distribution](eda_outputs/08_api_source_distribution.png)
+![API Source Distribution](screenshots/eda_outputs/08_api_source_distribution.png)
 
-![Dataset Comparison](eda_outputs/09_before_after_comparison.png)
+![Dataset Comparison](screenshots/eda_outputs/09_before_after_comparison.png)
 
 ## 🤖 Machine Learning Algorithms
 

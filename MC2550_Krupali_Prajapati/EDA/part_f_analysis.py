@@ -1,4 +1,4 @@
-
+﻿
 import pandas as pd
 import os
 
@@ -7,7 +7,7 @@ import os
 # -----------------------------------------
 
 files = {
-    "Original WDI": "wdi_country_baseline_multiyear.csv",
+    "Original WDI": "data/wdi_country_baseline_multiyear.csv",
     "Fused Dataset": "data/fused_country_intelligence.csv",
     "REST Countries": "data/rest_countries.csv",
     "Open-Meteo": "data/open_meteo_weather.csv",
@@ -181,3 +181,4 @@ if "Country Code" in wdi.columns and "Country Code" in fused.columns:
 
 print("\n========== PART F ANALYSIS COMPLETE ==========")
 print("Three CSV reports have been saved inside the data folder.")
+

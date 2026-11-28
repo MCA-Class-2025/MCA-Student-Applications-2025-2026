@@ -1,4 +1,4 @@
-
+﻿
 import pandas as pd
 import matplotlib.pyplot as plt
 import seaborn as sns
@@ -9,7 +9,7 @@ output_folder = "data/part_f_visualizations"
 os.makedirs(output_folder, exist_ok=True)
 
 # Load datasets
-wdi = pd.read_csv("wdi_country_baseline_multiyear.csv")
+wdi = pd.read_csv("data/wdi_country_baseline_multiyear.csv")
 fused = pd.read_csv("data/fused_country_intelligence.csv")
 
 # Load analysis reports
@@ -156,3 +156,4 @@ for file in os.listdir(output_folder):
 
 print("\nAll four visualizations saved successfully!")
 print("Folder:", output_folder)
+

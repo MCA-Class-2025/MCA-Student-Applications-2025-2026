@@ -15,11 +15,11 @@ BASE_DIR = Path(__file__).resolve().parent
 
 # ------------------------------------------------------------
 # Dataset resolution:
-# Prefer the FUSED dataset (Phase 2) so API columns are visible.
-# Fall back to the clean Phase-1 dataset if fused is missing.
+# Use the final Phase 1 dataset enriched by all five APIs.
+# The separate Phase 2 Indian packaged-food concatenation is excluded.
 # ------------------------------------------------------------
-FUSED_PATH = BASE_DIR / "data" / "new_fused_dataset.csv"
-CLEAN_PATH = BASE_DIR / "data" / "final_clean_dataset.csv"
+FUSED_PATH = BASE_DIR / "data" / "final_clean_dataset.csv"
+CLEAN_PATH = BASE_DIR / "data" / "clean_food_dataset.csv"
 
 if FUSED_PATH.exists():
     DATA_PATH = FUSED_PATH
@@ -27,8 +27,8 @@ elif CLEAN_PATH.exists():
     DATA_PATH = CLEAN_PATH
 else:
     raise FileNotFoundError(
-        "Neither data/new_fused_dataset.csv nor data/final_clean_dataset.csv "
-        "was found. Please run fusion_script.py first."
+        "Neither data/final_clean_dataset.csv nor data/clean_food_dataset.csv "
+        "was found. Place the original and final five-API datasets in data/."
     )
 
 # Load .env (for local development)
@@ -83,9 +83,9 @@ df = df.fillna("Not available")
 
 # Which source are we running on? (used in system prompt)
 DATASET_LABEL = (
-    "fused Phase-1 + Packaged-Foods-India dataset"
+    "final Phase-1 dataset enriched through five food-data APIs"
     if DATA_PATH == FUSED_PATH
-    else "clean Phase-1 dataset"
+    else "original cleaned Phase-1 dataset"
 )
 
 

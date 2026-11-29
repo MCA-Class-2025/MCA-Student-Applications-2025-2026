@@ -1,10 +1,18 @@
+# Python cache
 __pycache__/
 *.py[cod]
 .pytest_cache/
+
+# Virtual environments
 .venv/
 venv/
+
+# Environment variables and secrets
 .env
+.env.*
+
+# API cache
 data/api_cache/
-data/faiss_attractions.index
-data/rag_documents.json
+
+# Logs
 reports/*.log

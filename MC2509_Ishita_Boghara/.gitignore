@@ -56,6 +56,10 @@ env/
 temp_audio*.mp3
 temp_audio_output.mp3
 
+# Image files
+temp_generated_image.png
+*.jpg
+*.jpeg
 
 # Cache
 .cache/
@@ -79,11 +83,9 @@ Thumbs.db
 *.temp
 temp_*
 
-# Secrets
-.env.*
-
-# Temporary images only
-temp_generated_image.png
+# Data (optional - exclude large files)
+/data/*.json
+/data/*.csv
 
 # Don't ignore these
 !.gitkeep

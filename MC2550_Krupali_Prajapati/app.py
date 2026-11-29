@@ -519,7 +519,7 @@ elif page == "Compare Countries":
 
 elif page == "AI Country Assistant":
 
-    from rag_engine import (
+    from LLM.rag_engine import (
         answer_question,
         knowledge_base_count
     )

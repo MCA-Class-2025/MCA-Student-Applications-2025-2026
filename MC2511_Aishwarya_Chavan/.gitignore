@@ -56,3 +56,18 @@ ml_algorithms_backup.py
 # Unnecessary empty folder
 New folder/
 
+
+# Nested MovieVerse_AI project protection
+**/DataSet/TMDB_movie_dataset_v11.csv
+**/DataSet/clean_movies.csv
+**/DataSet/processed_movies.csv
+**/DataSet/movie_embeddings.npy
+**/DataSet/cleaned_movies.csv
+**/DataSet/fused_movies.csv
+**/DataSet/movies.index
+**/.streamlit/secrets.toml
+**/faiss_index/
+
+# Keep the FAISS index required by MovieVerse AI
+!MovieVerse_AI/faiss_index/
+!MovieVerse_AI/faiss_index/movie_index.faiss

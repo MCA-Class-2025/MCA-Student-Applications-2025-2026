@@ -88,5 +88,4 @@ Hover over any chart for exact values, click legend entries to hide or show seri
 
 •	Run locally: Double-click index.html. An internet connection is needed to load the chart library.
 
-![Uploading Screenshot 2026-11-28 180741.png…]()
 •	Publish online: Upload the contents of the dashboard folder to a GitHub repository and enable GitHub Pages (Settings, then Pages, then deploy from the main branch root). Netlify, Vercel and Cloudflare Pages also work by drag and drop.

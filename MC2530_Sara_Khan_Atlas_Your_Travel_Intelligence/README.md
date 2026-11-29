@@ -1,256 +1,92 @@
-# MC2530 – Sara Khan
-# Atlas – Your Travel Intelligence
+# Atlas — Travel Destination Intelligence
 
-**Atlas** is an AI-powered Travel Destination Intelligence System developed using Python and Streamlit. It brings together travel attraction data, interactive visual analytics, external API integrations, trip planning and AI-based information retrieval in one application.
+A portfolio-ready travel intelligence application built around the Audiala Places curated attraction sample, five API enrichment providers, interactive analytics and a local retrieval-augmented AI copilot.
 
-The project aims to make destination exploration more organized and informative by combining structured attraction records with supplementary information from external data sources.
+## Product experience
 
----
+- **Dashboard:** eight dataset-specific analytical visualisations, interactive filters, KPI cards and interpretation notes.
+- **Plan a trip:** country/place selectors, destination inspiration cards, attraction details and available weather/holiday context.
+- **AI Copilot:** conversational travel assistant with country/place context and suggested prompts.
+- **Destination explorer:** searchable attraction catalogue with downloadable results.
+- **Data & API health:** field completeness, missing-value profile and enrichment coverage.
+- **Appearance switch:** Light and Dark themes; the selected appearance is applied across the workspace.
 
-## 1. Project Overview
-
-Travel information is often distributed across multiple platforms. Finding attraction details, comparing destinations, checking weather conditions and exploring travel-related information can require several separate searches.
-
-Atlas provides a unified platform where users can:
-
-- Explore travel attractions and destinations.
-- Analyze destination data through interactive dashboards.
-- Discover attraction categories and geographical distributions.
-- Plan trips using available destination information.
-- Retrieve supplementary information through external APIs.
-- Ask natural-language questions using the AI Copilot.
-
-## 2. Main Features
-
-### Dashboard
-An interactive analytical dashboard containing KPI cards, maps and visualizations to understand the attraction dataset.
-
-Key visualizations include:
-
-- Destination Footprint – Treemap
-- Category Composition – Sunburst
-- Country × Category Fingerprint – Heatmap
-- Geographic Distribution – Map
-- City Concentration – Bubble Chart
-- Destination Metadata Landscape – Scatter Plot
-- Metadata Profile by Category – Parallel Coordinates
-- Forecast Climate Explorer
-- PageRank Distribution – Box Plot
-- Sitelink Spread – Violin Plot
-
-### Plan a Trip
-Provides a trip-planning interface using available attraction and destination information.
-
-### Fusion – API Integration
-Integrates five external APIs to enrich the attraction dataset:
-
-| API | Purpose |
-|---|---|
-| Open-Meteo | Weather forecast information |
-| Wikipedia REST API | Attraction and destination summaries |
-| Wikidata | Structured entity information |
-| Frankfurter | Currency exchange rates |
-| Nager.Date | Public holiday information |
-
-### EDA – Exploratory Data Analysis
-Examines the attraction dataset through:
-
-- Dataset structure and data types
-- Missing-value analysis
-- Category distribution
-- Country and city distribution
-- Geographic analysis
-- Numerical summaries and relationships
-
-### AI Copilot – LLM and RAG
-Provides a conversational interface for asking questions about the attraction dataset.
-
-The retrieval workflow uses:
-
-- Sentence Transformers: `all-MiniLM-L6-v2`
-- FAISS for vector similarity search
-- Ollama for local language model execution
-- Qwen2.5:3b for response generation
-
-The system retrieves relevant attraction records and uses the available context to generate answers.
-
-### Destination Explorer
-Allows users to browse and explore available destination and attraction records.
-
-### Data & API Health
-Provides information about the project's data and API enrichment status.
-
----
-
-## 3. Dataset Overview
-
-The project uses a curated travel attraction dataset containing approximately:
-
-- **1,500 attraction records**
-- **53 columns** in the enriched CSV dataset.
-
-Important fields include:
-
-- Attraction name
-- City and country
-- Attraction category
-- Latitude and longitude
-- Wikipedia summary
-- Wikidata description
-- Weather information
-- Currency information
-- Public holiday information
-
-The enriched dataset contains supplementary information retrieved through the integrated APIs.
-
-*Note: Attraction record counts represent catalogue coverage and should not be interpreted as actual tourist arrivals or visitor popularity.*
-
----
-
-## 4. Technology Stack
-
-| Technology | Purpose |
-|---|---|
-| Python | Core programming language |
-| Streamlit | Web application development |
-| Pandas | Data processing and analysis |
-| NumPy | Numerical operations |
-| Plotly | Interactive visualizations |
-| Matplotlib | Data visualization |
-| Sentence Transformers | Text embeddings |
-| FAISS | Similarity-based retrieval |
-| Ollama | Local LLM execution |
-| Qwen2.5:3b | AI response generation |
-| REST APIs | External data enrichment |
-| Excel / CSV | Dataset storage |
-
----
-
-## 5. Project Structure
+## Project structure
 
 ```text
-MC2530_Sara_Khan_Atlas_Your_Travel_Intelligence/
-│
-├── Dashboard/
-├── Plan_a_Trip/
-├── Fusion/
-├── EDA/
-│   └── visualizations/
-├── data/
-├── LLM/
-├── Reports/
-│
-├── app.py
+Travel_Destination_Intelligence_Pro/
+├── Dashboard/app.py
+├── LLM/rag_engine.py
+├── Fusion/api_enrichment.py
+├── EDA/run_eda.py
+├── data/                 # copy your local data files here
+├── reports/
+├── tests/
 ├── requirements.txt
 └── README.md
 ```
 
----
+## 1. Prepare your existing data
 
-## 6. Installation and Setup
+Copy your existing `data` folder into this project root. At minimum, use one of:
+- `data/travel_attractions_enriched.csv` (recommended)
+- `data/travel_attractions_1500.csv`
+- `data/travel_attractions_master.xlsx`
 
-### Step 1: Clone the Repository
+For the RAG assistant, also copy these if they exist:
+- `data/faiss_attractions.index`
+- `data/rag_documents.json`
 
-```bash
-git clone YOUR_REPOSITORY_URL
-```
+Do not commit API cache, virtual environments or large temporary source files.
 
-Navigate into the project folder:
+## 2. Install and run (Windows PowerShell)
 
-```bash
-cd MC2530_Sara_Khan_Atlas_Your_Travel_Intelligence
-```
-
-### Step 2: Create a Virtual Environment
-
-```bash
+```powershell
 python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+python -m streamlit run Dashboard/app.py
 ```
 
-Activate it on Windows:
+## 3. Enable the local AI copilot
 
-```bash
-.venv\Scripts\activate
-```
+Install and start Ollama, then:
 
-### Step 3: Install Dependencies
-
-```bash
-pip install -r requirements.txt
-```
-
-### Step 4: Set Up Ollama
-
-Install Ollama and download the configured model:
-
-```bash
+```powershell
 ollama pull qwen2.5:3b
+python -c "import sys; sys.path.insert(0, 'LLM'); from rag_engine import build_index; print(build_index())"
 ```
 
-Make sure Ollama is running before using the AI Copilot.
+The first index build downloads `sentence-transformers/all-MiniLM-L6-v2`. The copilot uses retrieved attraction records and the local Qwen model. If Ollama is unavailable, the dashboard and non-AI pages remain usable.
 
-### Step 5: Generate the FAISS Index
+## 4. Run EDA
 
-If the FAISS index files are not already available, generate them using:
-
-```bash
-python -c "from LLM.rag_engine import build_index; build_index()"
+```powershell
+python EDA/run_eda.py
 ```
 
-This generates the retrieval index and its associated metadata from the attraction dataset.
+Outputs are saved under `reports/`.
 
-### Step 6: Run the Application
+## 5. Run API enrichment
 
-```bash
-python -m streamlit run app.py
+The existing five-provider pipeline is retained. It writes the enriched CSV, workbook and API log under the root `data/` and `reports/` folders:
+
+```powershell
+python Fusion/api_enrichment.py --limit 50
+python Fusion/api_enrichment.py --all
 ```
 
-Open the local URL displayed in your terminal.
+Use a small pilot first. Provider coverage varies by country and provider. API terms, fair-use limits and attribution requirements apply.
 
----
+## Analytical interpretation
 
-## 7. Reports and Documentation
+- This is a curated sample, not a census of all tourist attractions worldwide.
+- PageRank, sitelinks and search-impression deciles are metadata signals, not visitor counts or direct popularity measurements.
+- The weather enrichment contains forecast summaries and recent historical summaries, not a full daily multi-year climate series. The dashboard does not fabricate monthly seasonality from these fields.
+- Exchange rates are reference rates; they are not guaranteed transaction rates.
+- Public holiday coverage depends on Nager.Date country support.
+- Spatial coordinates can be imprecise; geographic patterns should be interpreted as indicative.
 
-The `Reports` folder contains:
+## Resume description
 
-- Complete Project Report
-- Dataset Analysis Report
-- API Integration Report
-- Testing and Results Report
-
-Individual project modules also contain their respective documentation and README files.
-
----
-
-## 8. Key Objectives and Outcomes
-
-- Combine travel attraction information into one platform.
-- Improve destination exploration through interactive visualizations.
-- Enrich attraction records using external APIs.
-- Apply exploratory data analysis to understand dataset patterns.
-- Implement retrieval-augmented generation for dataset-based questions.
-- Provide an integrated travel intelligence experience.
-
----
-
-## 9. Future Enhancements
-
-- Improve AI Copilot retrieval and response quality.
-- Expand destination and attraction data coverage.
-- Enhance trip-planning capabilities.
-- Add persistent chat-history functionality.
-- Improve API monitoring and data-refresh workflows.
-
----
-
-## 10. Conclusion
-
-Atlas – Your Travel Intelligence demonstrates the integration of data analytics, API-based enrichment, interactive web development and retrieval-augmented AI.
-
-By bringing these capabilities together, the project provides a unified environment for exploring travel destinations and understanding attraction-related information.
-
----
-
-**Project:** MC2530 – Atlas: Your Travel Intelligence  
-**Developed by:** Sara Khan  
-**Technology:** Python, Streamlit, Data Analytics, APIs and AI/RAG
+**Atlas — Travel Destination Intelligence:** Built a multi-source travel analytics platform combining a curated global attractions dataset, five external APIs, interactive geospatial and metadata analytics, and a local FAISS + Sentence Transformers + Qwen RAG copilot. Implemented destination discovery, data-quality monitoring and context-aware trip planning in Streamlit.

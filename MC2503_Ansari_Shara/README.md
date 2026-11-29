@@ -254,6 +254,37 @@ For the fused dataset integration, the IP address `218.149.142.253` was tested.
 
 The system successfully retrieved one matching record from the fused Excel dataset. The retrieved record included authentication information and available AbuseIPDB and IPinfo attributes. The AI Assistant generated a report containing authentication analysis, API intelligence, a combined security assessment and recommendations.
 
+## Machine Learning Algorithms Used
+
+The project uses five machine learning algorithms to analyse authentication data, identify patterns and detect potentially suspicious activities.
+
+### 1. Decision Tree
+A supervised machine learning algorithm that uses decision-based rules to classify records. It was used for risk-related classification.
+
+**Recorded Accuracy:** 84.4%
+
+### 2. Logistic Regression
+A supervised classification algorithm used to predict the class of a record based on its input features.
+
+**Recorded Accuracy:** 98.1%
+
+### 3. K-Means Clustering
+An unsupervised learning algorithm that groups similar records into clusters based on their features.
+
+**Number of Clusters:** 3
+
+### 4. Isolation Forest
+An anomaly detection algorithm used to identify unusual records that differ from normal authentication activity.
+
+**Recorded Results:** 4,500 normal records and 500 anomalies.
+
+### 5. Gaussian Naive Bayes
+A supervised probabilistic classification algorithm based on Bayes' theorem. It was used to classify records using their input features.
+
+**Recorded Accuracy:** 83.0%
+
+These algorithms provide different approaches to classification, clustering and anomaly detection, helping analyse authentication behaviour and identify potentially suspicious patterns.
+
 ## Application Interface
 
 The AI Assistant is accessible through the administrator dashboard of the separate SecureShare application.

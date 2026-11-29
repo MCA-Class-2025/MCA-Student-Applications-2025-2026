@@ -6,13 +6,17 @@ class Database:
     def __init__(self):
 
         self.connection = mysql.connector.connect(
-            host="localhost",
+            host="127.0.0.1",
+            port=3306,
             user="root",
             password="",
-            database="zero_trust_system"
+            database="zero_trust_system",
+            connection_timeout=5
         )
 
-        self.cursor = self.connection.cursor(dictionary=True)
+        self.cursor = self.connection.cursor(
+            dictionary=True
+        )
 
     # ==========================================
     # Generic Fetch
@@ -158,6 +162,30 @@ class Database:
         self.cursor.execute(query, (username,))
         return self.cursor.fetchone()
 
+    # ==========================================
+    # Get User Files
+    # ==========================================
+
+    def get_user_files(self, username):
+
+        query = """
+        SELECT
+            f.file_id,
+            u.username,
+            f.file_name,
+            f.file_path,
+            f.file_type,
+            f.classification,
+            f.upload_date
+        FROM files f
+        JOIN users u
+            ON f.user_id = u.user_id
+        WHERE u.username = %s
+        ORDER BY f.upload_date DESC
+        """
+
+        self.cursor.execute(query, (username,))
+        return self.cursor.fetchall()
     # ==========================================
     # Close Connection
     # ==========================================

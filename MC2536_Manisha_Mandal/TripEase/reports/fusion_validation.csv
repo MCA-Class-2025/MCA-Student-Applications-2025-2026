@@ -1,0 +1,21 @@
+﻿metric,value
+join_key,City
+join_type,left join (many original attractions to one weather row per city)
+original_records,325
+original_unique_city_labels_exact,214
+original_unique_cities,213
+original_normalized_city_keys,213
+created_at_utc,2026-11-27T19:13:53.160570+00:00
+api_records_after_deduplication,213
+api_unique_cities,213
+duplicate_api_city_keys_before_deduplication,0
+matched_original_records,325
+unmatched_original_records,0
+matched_cities,213
+unmatched_original_cities,0
+api_cities_not_in_original,0
+lost_original_records,0
+added_records_from_join,0
+fused_records,325
+fused_columns,37
+join_key_note,"City is repeated in the attraction table because each row represents a place. The API table is reduced to one weather snapshot per City, so the relationship is many-to-one."

@@ -1,0 +1,10 @@
+{
+  "retriever": {
+    "rag_original": "local TF-IDF cosine similarity",
+    "rag_enhanced": "local TF-IDF cosine similarity"
+  },
+  "generator": "Disabled; retrieved evidence only",
+  "weather_api_data_available": true,
+  "enhanced_dataset_used": "fused_weather_dataset.csv",
+  "correctness_policy": "Generated answers are marked Manual review required rather than falsely claiming correctness. Review response against expected_answer and retrieved_sources, then update correctness to Correct/Incorrect."
+}

@@ -23,7 +23,7 @@ import requests
 
 VECTOR_STORE_FILE = os.path.join(
     os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
-    "rag_vector_store.json"
+    "RAG", "rag_vector_store.json"
 )
 
 EMBED_URL = "https://generativelanguage.googleapis.com/v1beta/models/text-embedding-004:embedContent"

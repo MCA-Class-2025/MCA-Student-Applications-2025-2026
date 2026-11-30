@@ -103,6 +103,7 @@ def find_csv():
     here = Path(__file__).resolve().parent
     env = os.environ.get("PLATEPAL_FUSED_CSV")
     candidates = ([Path(env)] if env else []) + [
+        here / ".." / "Dataset" / "fused_dataset.csv",
         here / ".." / "data" / "fused_dataset.csv",
         here / "data" / "fused_dataset.csv",
         Path("data/fused_dataset.csv"),

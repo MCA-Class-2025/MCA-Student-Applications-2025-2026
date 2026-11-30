@@ -18,10 +18,11 @@ Output:
 import random
 import csv
 import datetime
+from pathlib import Path
 
 random.seed(42)
 
-OUTPUT_PATH = "PlatePal_ML_Fused_Dataset.csv"  # change this path as needed
+OUTPUT_PATH = Path(__file__).resolve().parent.parent / "Dataset" / "PlatePal_ML_Fused_Dataset.csv"
 
 # ---------------------------------------------------------------- MASTER DISH LIST ----
 # 50 real, well-known dishes spanning many cuisines, with realistic base attributes.

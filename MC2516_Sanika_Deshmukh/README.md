@@ -1,108 +1,174 @@
 # 🍽️ PlatePal — AI Food & Nutrition Assistant
 
-An AI chatbot built with **Google Gemini (free tier)** that:
+PlatePal is an AI-powered food and nutrition project that combines food image recognition, nutritional analysis, machine learning data processing, exploratory data analysis, and interactive dashboards.
 
-- 📷 **Recognizes food from a photo** — dish name, cuisine, ingredients, estimated calories & macros (image captioning / vision)
-- 💬 **Chats about it** — ask follow-up nutrition/recipe/diet questions, with memory of the conversation
-- 🎙️ **Understands your voice** — Speech-to-Text via Gemini's built-in audio understanding (no extra binaries needed)
-- 🔊 **Talks back on demand** — Text-to-Speech via gTTS; the reply audio is ready to play, but never autoplays — you press play only when you want to hear it
-- 🌐 **Multi-language** — pick a response language in the sidebar; the food analysis, chat replies, and voice output all switch to it
+The project uses Google Gemini to provide food-related insights and includes data fusion, dataset analysis, and visualization components.
 
-All AI reasoning (vision + chat + speech) runs on a Gemini Flash model,
-picked from a **dropdown in the sidebar** so you can switch to a different
-model instantly if you hit a free-tier rate limit (each model has its own
-separate quota):
+## Project Objectives
 
-- `gemini-3.5-flash-lite` (default — fastest, highest free quota)
-- `gemini-3.6-flash`
-- `gemini-3.5-flash`
-- `gemini-2.5-flash`
-- `gemini-2.5-flash-lite`
+- Identify food items from uploaded images using AI.
+- Provide food-related information and nutritional insights.
+- Support text and voice-based interaction.
+- Combine food and nutrition datasets for machine learning analysis.
+- Perform Exploratory Data Analysis (EDA) and generate visualizations.
+- Present dataset insights through an interactive dashboard.
 
----
+## Project Modules
 
-## 1. Prerequisites
+### 1. PlatePal Food Recognition LLM
 
-- Python 3.10+ installed
-- VS Code with the **Python extension**
-- A free Gemini API key from **https://aistudio.google.com/apikey**
-- A microphone (for voice input) — the browser will ask permission the first time
+An AI-powered application built using Google Gemini and Streamlit.
 
-## 2. Setup (in VS Code)
+**Key features:**
+- Food image recognition.
+- AI-based food and nutrition assistance.
+- Conversation history.
+- Speech input and text-to-speech.
+- Multilingual responses.
+- Retrieval-Augmented Generation (RAG).
+- CSV and Excel data export.
+- FastAPI backend.
 
-Open the project folder in VS Code, then open a terminal (``Ctrl+` ``) and run:
+**Run the application:**
 
 ```bash
-# 1. Create and activate a virtual environment
-python -m venv venv
-
-# Windows:
-venv\Scripts\activate
-# macOS/Linux:
-source venv/bin/activate
-
-# 2. Install dependencies
+cd PlatePal_Food_Recognition_LLM
 pip install -r requirements.txt
-
-# 3. Add your API key
-cp .env.example .env      # Windows: copy .env.example .env
-# then open .env and paste your key after GEMINI_API_KEY=
-```
-
-> You can also skip the `.env` file and just paste the key into the app's
-> sidebar text box at runtime — either way works.
-
-## 3. Run it
-
-```bash
 streamlit run app.py
 ```
 
-This opens the app at `http://localhost:8501` in your browser.
+Configure the required API credentials in a `.env` file using `.env.example` as a template.
 
-## 4. How to use
+**Run the API separately:**
 
-1. Enter your Gemini API key in the sidebar (if not already set in `.env`).
-2. Upload a photo of food and click **Analyze Food** — you'll get the dish
-   name, likely ingredients, estimated calories, and macros.
-3. Ask follow-up questions either by:
-   - Typing in the chat box, or
-   - Clicking the microphone (**Record a voice message**) and speaking
-4. Toggle **🔊 Speak responses** in the sidebar to have answers read aloud.
-
-## Project structure
-
+```bash
+uvicorn api:app --reload
 ```
-PlatePal/
-├── app.py                  # Streamlit UI + orchestration
-├── utils/
-│   ├── gemini_utils.py     # Gemini vision + chat calls
-│   └── speech_utils.py     # Text-to-Speech (gTTS)
-├── requirements.txt
-├── .env.example
+
+API documentation is available at `/docs` while the API server is running.
+
+Refer to `PlatePal_Food_Recognition_LLM/README.md` for detailed instructions.
+
+### 2. Data Fusion
+
+Contains the Python script used to combine and process the project datasets.
+
+**Main file:**
+- `Data_Fusion/PlatePal_Data_Fusion_Code.py`
+
+The processed machine learning dataset is stored in:
+
+- `Dataset/PlatePal_ML_Fused_Dataset.csv`
+
+### 3. Dataset
+
+Contains the datasets used in the project:
+
+| File | Description |
+|---|---|
+| `fused_dataset.csv` | Combined food and nutrition dataset |
+| `PlatePal_ML_Fused_Dataset.csv` | Processed dataset for machine learning analysis |
+
+### 4. Exploratory Data Analysis (EDA)
+
+The EDA module examines dataset characteristics, distributions, missing values, duplicates, and numerical and categorical features.
+
+**Contents:**
+- `EDA/EDA_Report.md` — EDA findings and observations.
+- `EDA/Scripts/EDA_Analysis.py` — Python analysis script.
+- `EDA/Visualizations/` — Generated charts and graphs.
+
+**Run EDA:**
+
+From the project root:
+
+```bash
+pip install -r EDA/requirements.txt
+python EDA/Scripts/EDA_Analysis.py
+```
+
+### 5. Dashboard
+
+Contains an interactive dashboard for exploring food and nutrition data.
+
+**Main file:**
+- `Dashboard/dashboard.py`
+
+**Run the dashboard:**
+
+From the project root:
+
+```bash
+pip install -r Dashboard/requirements.txt
+streamlit run Dashboard/dashboard.py
+```
+
+### 6. Project Reports
+
+The `Reports/` folder contains the project documentation:
+
+- `PlatePal_Phase1_Report.docx`
+- `PlatePal_Phase2_Report.docx`
+
+## Project Structure
+
+```text
+MC2516_Sanika_Deshmukh/
+│
+├── PlatePal_Food_Recognition_LLM/
+│   ├── RAG/
+│   ├── utils/
+│   ├── app.py
+│   ├── api.py
+│   ├── chat_history.json
+│   ├── requirements.txt
+│   ├── .env.example
+│   └── README.md
+│
+├── Dashboard/
+│   ├── dashboard.py
+│   └── requirements.txt
+│
+├── Dataset/
+│   ├── fused_dataset.csv
+│   └── PlatePal_ML_Fused_Dataset.csv
+│
+├── Data_Fusion/
+│   └── PlatePal_Data_Fusion_Code.py
+│
+├── EDA/
+│   ├── Scripts/
+│   ├── Visualizations/
+│   ├── EDA_Report.md
+│   └── requirements.txt
+│
+├── Reports/
+│   ├── PlatePal_Phase1_Report.docx
+│   └── PlatePal_Phase2_Report.docx
+│
 └── README.md
 ```
 
-## Notes on the "free tier" services used
+## Technologies Used
 
-| Feature          | Service                              | Notes                                   |
-|-------------------|---------------------------------------|------------------------------------------|
-| Image captioning  | Gemini `gemini-3.5-flash-lite` (vision)   | Free tier: generous requests/day, fast   |
-| Chat              | Gemini `gemini-3.5-flash-lite` (text)     | Same model reused, no extra key needed   |
-| Speech-to-Text    | Gemini `gemini-3.5-flash-lite` (audio input)| Free tier, no extra binaries/keys needed |
-| Text-to-Speech    | `gTTS`                               | Free, no API key, needs internet         |
+- Python
+- Google Gemini API
+- Streamlit
+- FastAPI
+- Pandas
+- NumPy
+- Matplotlib
+- Plotly
+- gTTS
+- Scikit-learn and data processing libraries where applicable
 
-If you get a `429` error mentioning `limit: 20` (or similar), that's a real
-free-tier rate limit — just pick a different model from the sidebar dropdown
-and try again, since each model has its own separate quota. If instead you
-see `limit: 0` or a `404 "no longer available"`, that specific model ID has
-been retired by Google — check https://ai.google.dev/gemini-api/docs/models
-for current model names and update `MODEL_OPTIONS` in
-`utils/gemini_utils.py`.
+## Security and Configuration
 
-## Troubleshooting
+- API credentials must be stored locally in `.env`.
+- Do not upload `.env` or expose API keys.
+- `.env.example` contains placeholder configuration values.
+- `chat_history.json` is included as an empty starter file. Personal conversation history should not be committed.
 
-- **"Enter your free Gemini API key"** — get one at https://aistudio.google.com/apikey (Google account required, no credit card).
-- **Microphone button doesn't appear** — requires Streamlit ≥ 1.38 (already pinned in `requirements.txt`); make sure you `pip install -r requirements.txt` inside your venv.
-- **STT returns nothing** — speak clearly, keep clips short (<20s), and make sure you have an internet connection (the free Google Web Speech API needs one).
-- **No sound plays** — check your browser didn't block autoplay; you can also just click the audio player that appears under the response.
+## Conclusion
+
+PlatePal brings together AI-based food recognition, nutrition assistance, data processing, exploratory analysis, and interactive visualization in one project. Its modular structure separates the application, datasets, analysis scripts, dashboard, and documentation for easier maintenance and further development.

@@ -1,0 +1,23 @@
+field,description,unit_or_format
+City,City name used as the normalized join attribute,text
+State,State label inherited from the original attraction dataset,text
+country_code,Country code returned by OpenWeatherMap,text
+temperature_c,Current air temperature,Celsius
+feels_like_c,Perceived current temperature,Celsius
+temp_min_c,Current city minimum temperature reported by the endpoint,Celsius
+temp_max_c,Current city maximum temperature reported by the endpoint,Celsius
+humidity_pct,Relative humidity,percent
+pressure_hpa,Atmospheric pressure,hectopascal
+weather_main,High-level weather group such as Clouds or Rain,text
+weather_description,Detailed weather condition description,text
+wind_speed_mps,Wind speed,metres per second
+wind_direction_deg,Wind direction,degrees
+cloudiness_pct,Cloud cover,percent
+rain_1h_mm,Precipitation during the last hour when supplied,millimetres
+snow_1h_mm,Snow during the last hour when supplied,millimetres
+visibility_m,Atmospheric visibility,metres
+latitude,Latitude used in the API request,decimal degrees
+longitude,Longitude used in the API request,decimal degrees
+observed_at_utc,Time at which the weather observation was calculated,ISO 8601 UTC timestamp
+collection_time_utc,Time the script received and saved the response,ISO 8601 UTC timestamp
+source,Source attribution,OpenWeatherMap Current Weather API

@@ -6,7 +6,8 @@ from contextlib import asynccontextmanager
 from app.config import settings
 from app.database.session import engine
 from app.database.base import Base
-from app.routers import health, auth, documents, chat, study, students, fusion
+from app.routers import health, auth, documents, chat, study, students, fusion, analytics_dashboard
+from app.services.analytics_dashboard_service import analytics_dashboard_service
 from app.utils.exceptions import PrepGeniusException, prepgenius_exception_handler, global_exception_handler
 from app.utils.logger import logger
 
@@ -22,6 +23,8 @@ async def lifespan(app: FastAPI):
         logger.info("Database tables verified & initialized successfully.")
     except Exception as e:
         logger.error(f"Failed to initialize database tables: {e}")
+
+    analytics_dashboard_service.warm_up_async()
 
     yield
 
@@ -54,6 +57,7 @@ app.add_exception_handler(Exception, global_exception_handler)
 app.include_router(health.router, prefix=settings.API_V1_STR)
 app.include_router(students.router, prefix=settings.API_V1_STR)
 app.include_router(fusion.router, prefix=settings.API_V1_STR)
+app.include_router(analytics_dashboard.router, prefix=settings.API_V1_STR)
 app.include_router(auth.router, prefix=settings.API_V1_STR)
 app.include_router(documents.router, prefix=settings.API_V1_STR)
 app.include_router(chat.router, prefix=settings.API_V1_STR)

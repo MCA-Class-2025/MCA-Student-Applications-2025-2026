@@ -14,6 +14,7 @@ export interface SystemHealth {
 
 export type ActiveTab = 
   | 'dashboard'
+  | 'analytics-hub'
   | 'chat'
   | 'summarizer'
   | 'flashcards'

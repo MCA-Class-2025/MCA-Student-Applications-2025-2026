@@ -10,7 +10,8 @@ import {
   FileText, 
   ArrowRight,
   ShieldCheck,
-  Zap
+  Zap,
+  LineChart
 } from 'lucide-react';
 import { Card } from '../components/ui/Card';
 import { Button } from '../components/ui/Button';
@@ -97,6 +98,15 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ setActiveTab }) =>
               onClick={() => setActiveTab('summarizer')}
             >
               Summarize Notes
+            </Button>
+
+            <Button
+              variant="secondary"
+              size="lg"
+              icon={<LineChart className="w-5 h-5 text-pink-400" />}
+              onClick={() => setActiveTab('analytics-hub')}
+            >
+              Open Data & ML Analytics
             </Button>
           </div>
         </div>

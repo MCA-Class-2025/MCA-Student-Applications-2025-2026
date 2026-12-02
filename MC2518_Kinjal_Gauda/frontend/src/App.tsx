@@ -9,6 +9,7 @@ import { FlashcardsPage } from './pages/FlashcardsPage';
 import { McqPage } from './pages/McqPage';
 import { PlannerPage } from './pages/PlannerPage';
 import { AnalyticsPage } from './pages/AnalyticsPage';
+import { AnalyticsHubPage } from './pages/AnalyticsHubPage';
 import { FusionPage } from './pages/FusionPage';
 import { ActiveTab } from './types';
 
@@ -17,6 +18,8 @@ export const App: React.FC = () => {
     switch (activeTab) {
       case 'dashboard':
         return <DashboardPage setActiveTab={setActiveTab} />;
+      case 'analytics-hub':
+        return <AnalyticsHubPage />;
       case 'chat':
         return <ChatPage />;
       case 'summarizer':

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Sparkles, Cpu, Database, Bell, User, LogIn, UserPlus, LogOut, ShieldCheck } from 'lucide-react';
+import { Sparkles, Cpu, Database, LogIn, UserPlus, LogOut, ShieldCheck, Menu } from 'lucide-react';
 import { SystemHealth } from '../../types';
 import { useAuth } from '../../contexts/AuthContext';
 import { AuthModal } from '../auth/AuthModal';
@@ -8,9 +8,10 @@ import { Button } from '../ui/Button';
 
 interface NavbarProps {
   systemHealth: SystemHealth | null;
+  onToggleMobileMenu?: () => void;
 }
 
-export const Navbar: React.FC<NavbarProps> = ({ systemHealth }) => {
+export const Navbar: React.FC<NavbarProps> = ({ systemHealth, onToggleMobileMenu }) => {
   const { user, isAuthenticated, logout } = useAuth();
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [authMode, setAuthMode] = useState<'login' | 'register'>('login');
@@ -23,9 +24,19 @@ export const Navbar: React.FC<NavbarProps> = ({ systemHealth }) => {
 
   return (
     <>
-      <header className="sticky top-0 z-30 h-16 glass-panel border-b border-dark-border px-6 flex items-center justify-between">
+      <header className="sticky top-0 z-30 h-16 glass-panel border-b border-dark-border px-4 sm:px-6 flex items-center justify-between">
         {/* Brand logo & tagline */}
         <div className="flex items-center gap-3">
+          {onToggleMobileMenu && (
+            <button
+              type="button"
+              onClick={onToggleMobileMenu}
+              aria-label="Open navigation menu"
+              className="md:hidden rounded-xl border border-dark-border bg-dark-surface p-2 text-slate-200 hover:text-white"
+            >
+              <Menu className="w-5 h-5" />
+            </button>
+          )}
           <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-brand-indigo via-brand-violet to-brand-cyan flex items-center justify-center shadow-lg shadow-brand-indigo/30 border border-white/20">
             <Sparkles className="w-5 h-5 text-white" />
           </div>

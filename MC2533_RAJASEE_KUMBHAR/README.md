@@ -1,181 +1,89 @@
-# 🎓 NoticeSenseAI
+# NoticeSenseAI
 
-## AI-Powered College Circular & Deadline Assistant using Large Language Models (LLMs), Multi-Source API Data Fusion, and Retrieval-Augmented Generation (RAG)
+NoticeSenseAI is an MCA project by Rajasee Kumbhar at SNDT Women’s University. The Streamlit app answers questions about uploaded college circulars and searches a reviewed corpus enriched with historical campus-date API data. The FastAPI gateway exposes the same Q&A, the fused CSV and the reviewed comparison.
 
-NoticeSenseAI is an end-to-end intelligent academic decision-support and circular question-answering system. Built for higher education institutions (including **SNDT Women's University**, **University of Mumbai**, **IIT Bombay**, **VJTI**, and **NMIMS**), the application combines internal institutional notices with **five external public REST APIs** (Geocoding, Meteorology, Air Quality, Academic Domains, and Sovereign Profiles) to enrich standard circular retrieval with real-time geographic, environmental, and security intelligence.
+## Professor’s review guide
 
-This project fulfills the comprehensive requirements of the **LLMs & RAG Course**, completing all deliverables for **Phase 1 (Parts A – E)** and **Phase 2 (Parts F – K)**.
+**Rajasee Kumbhar · MC2533**
 
----
+**Browse by topic:** [LLM](LLM/) · [DASHBOARD](DASHBOARD/) · [EDA](EDA/) · [FUSION](FUSION/) · [SCREENSHOTS](SCREENSHOTS/)
 
-## 📌 Project Overview & Architecture
+| What to check | Where to start |
+|---|---|
+| Phase 1 · Parts A–E | [Phase 1 report](report/phase_1_report.pdf) |
+| Phase 2 · Parts F–K | [Phase 2 report](report/phase_2_report.pdf) |
+| Full submission | [Final technical report](report/project_report.pdf) · [Parts A–K checklist](report/assignment_compliance.md) |
+| Data fusion | [Original CSV](data/original_dataset.csv) · [API CSV](data/api_dataset.csv) · [Fused CSV](data/fused_dataset.csv) · [Validation](report/data_quality/fusion_validation.json) |
+| EDA | [Executed notebook](notebooks/fusion_eda.ipynb) · [Fusion chart](SCREENSHOTS/12_eda_fusion_aqi_by_category.png) |
+| LLM and RAG | [Comparison](report/llm_before_after_summary.csv) · [20 reviewed responses](report/llm_evaluation_results.csv) |
+| Application evidence | [Original Q&A](SCREENSHOTS/14_original_llm.png) · [API request](SCREENSHOTS/15_api_request_response.png) · [Fused Q&A](SCREENSHOTS/16_enhanced_llm.png) |
 
-NoticeSenseAI operates on a multi-stage data and retrieval pipeline:
+## Run on Windows
 
-```
-                    ┌───────────────────────────────┐
-                    │  5 Public REST APIs (Part B)  │
-                    │  (Nominatim, Open-Meteo,      │
-                    │   Hipo, REST Countries)       │
-                    └───────────────┬───────────────┘
-                                    │
-                                    ▼
-┌─────────────────────────┐  Left Outer Join   ┌───────────────────────────┐
-│ Original Dataset        ├───────────────────►│ Fused Dataset             │
-│ (data/original_dataset) │  (src/data_fusion) │ (data/fused_dataset.csv)  │
-│ 50 Records × 13 Cols    │                    │ 50 Records × 37 Cols      │
-└─────────────────────────┘                    └─────────────┬─────────────┘
-                                                             │
-                                   ┌─────────────────────────┴─────────────────────────┐
-                                   ▼                                                   ▼
-                     ┌───────────────────────────┐                       ┌───────────────────────────┐
-                     │ Exploratory Data Analysis │                       │ Enhanced LLM/RAG Pipeline │
-                     │ (notebooks/fusion_eda)    │                       │ (src/llm_rag.py)          │
-                     │ 6 Mandatory Visualizations│                       │ ChromaDB + Groq LPU       │
-                     └───────────────────────────┘                       └───────────────────────────┘
+Use the prepared Python 3.12 virtual environment from the project root. Start each server in its own PowerShell window.
+
+```powershell
+.\.venv\Scripts\python.exe -m streamlit run app.py
 ```
 
----
-
-## 📂 Repository Organization
-
-```
-NoticeSenseAI/
-│
-├── README.md                          # Comprehensive technical documentation & setup guide
-├── requirements.txt                   # Dependency manifest (LangChain, ChromaDB, Streamlit, etc.)
-├── api_keys.json                      # Hashed API keys for REST endpoints
-├── api_usage_analytics.json           # API usage analytics and endpoint monitoring
-├── app.py                             # Streamlit Web Application (Q&A, Dashboards, API Playground)
-├── api.py                             # FastAPI REST Gateway with programmatic X-API-Key security
-│
-├── data/
-│   ├── original_dataset.csv           # 50-record structured academic notices dataset
-│   ├── api_dataset.csv                # 35-record multi-API meteorological & institutional dataset
-│   ├── fused_dataset.csv              # 50-record 37-column merged, cleaned master dataset
-│   └── notices/
-│       └── list-of-documents-for-mca-admission.pdf   # Base MCA document checklist notice
-│
-├── notebooks/
-│   └── fusion_eda.ipynb               # Fully executed Jupyter Notebook with EDA & visualizations
-│
-├── src/
-│   ├── __init__.py                    # Source package initialization
-│   ├── api_collection.py              # Automated 5-API data collection engine
-│   ├── data_cleaning.py               # Missing value imputation, dtypes & outlier analysis
-│   ├── data_fusion.py                 # Left Join fusion pipeline & discrepancy validation
-│   └── llm_rag.py                     # ChromaDB vector store indexing & Groq LLM benchmark suite
-│
-├── screenshots/                       # Mandatory EDA plots and UI screenshots
-│   ├── 01_system_homepage.png
-│   ├── 02_notice_uploading.png
-│   ├── 03_admission_query.png
-│   ├── 04_interview_query.png
-│   ├── 05_source_documents.png
-│   ├── 07_eda_univariate_distribution.png
-│   ├── 08_eda_univariate_boxplot.png
-│   ├── 09_eda_bivariate_weather_vs_fee.png
-│   ├── 10_eda_bivariate_aqi_vs_category.png
-│   ├── 11_eda_multivariate_correlation_heatmap.png
-│   └── 12_eda_fused_insight_travel_advisory.png
-│
-└── report/
-    ├── project_report.md              # University technical report covering Parts A through K
-    ├── llm_evaluation_results.csv     # Empirical benchmark evaluation log
-    ├── generate_pdf_report.py         # ReportLab PDF compiler script
-    └── project_report.pdf             # Submission-ready compiled PDF report
+```powershell
+.\.venv\Scripts\python.exe -m uvicorn api:app --host 127.0.0.1 --port 8000
 ```
 
----
+Open [Streamlit](http://localhost:8501) and [FastAPI Swagger](http://127.0.0.1:8000/docs). For a fresh checkout, install Python 3.12 and create the environment first.
 
-## 📊 Dataset Comparison & Validation Summary (Part C & D)
-
-| Parameter | Original Dataset | API Dataset | Fused Dataset | Validation Status |
-|---|---|---|---|---|
-| **Number of Records** | 50 | 35 | **50** | 100% Retained (Left Join) |
-| **Number of Attributes** | 13 | 23 | **37 (+24 New)** | Fully Enriched |
-| **Unique Identifiers** | 50 (`Notice_ID`) | 35 (`API_Record_ID`) | **50 (`Notice_ID`)** | 0 Duplicate Keys |
-| **Missing Values (Cells)**| 0 | 0 | **0** | Imputed / Clean |
-| **Duplicate Records** | 0 | 0 | **0** | Clean |
-| **Records Lost** | N/A | N/A | **0 (0.0%)** | Zero Loss |
-
----
-
-## 📈 Mandatory Visualizations (Part E)
-
-| Visualization Type | File Name | Key Finding / Insight |
-|---|---|---|
-| **1. Distribution Plot** | `screenshots/07_eda_univariate_distribution.png` | Normal distribution of max temperatures (Mean = 30.5°C) and bimodal fee distribution. |
-| **2. Grouped Boxplot** | `screenshots/08_eda_univariate_boxplot.png` | AQI dispersion across campuses against EPA standards (Moderate urban ambient air). |
-| **3. Bivariate Relationship 1** | `screenshots/09_eda_bivariate_weather_vs_fee.png` | High-stakes admission fees (>₹60k) coincide with high daytime heat exposure. |
-| **4. Bivariate Relationship 2** | `screenshots/10_eda_bivariate_aqi_vs_category.png` | Admission & Interview categories exhibit higher ambient AQI (108.5) than exams. |
-| **5. Correlation Heatmap** | `screenshots/11_eda_multivariate_correlation_heatmap.png` | Strong correlation between PM2.5 and US AQI ($r = 0.94$); negative between rain & temp. |
-| **6. Fused Insight Plot** | `screenshots/12_eda_fused_insight_travel_advisory.png` | Multi-variable Campus Travel Advisory Index vs notice reporting urgency window. |
-
----
-
-## 🔬 LLM Evaluation & Before-After Comparison (Part I & J)
-
-| Evaluation Parameter | Before API Fusion (Baseline) | After API Fusion (Enhanced RAG) | Measured Benefit |
-|---|---|---|---|
-| **Questions Tested** | 10 Questions | 10 Questions | Standardized Benchmark |
-| **Correct Answers** | 5 / 10 (50.0%) | **10 / 10 (100.0%)** | **+50.0% Absolute Accuracy Gain** |
-| **Out-of-Domain Failures** | 5 / 10 (50.0%) | **0 / 10 (0.0%)** | Complete elimination of failures |
-| **Completeness** | Document Text Only | **Document + Live Real-Time Context** | Multi-variable reasoning |
-| **Hallucination Rate** | ~40% on external queries | **0.0% (Grounded in Vector Store)** | Verified Grounding |
-| **Average Latency** | ~1,200 ms | ~1,850 ms | Fast inference with enriched prompt |
-
----
-
-## 🚀 Quickstart & Installation
-
-### 1. Clone Repository & Setup Virtual Environment
-```bash
-git clone https://github.com/rajc01/NoticeSenseAI.git
-cd NoticeSenseAI
-python -m venv venv
-venv\Scripts\activate       # Windows
-source venv/bin/activate    # Linux / macOS
+```powershell
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m pip check
+if (-not (Test-Path .env)) { Copy-Item .env.example .env }
 ```
 
-### 2. Install Dependencies
-```bash
-pip install -r requirements.txt
+Set `GROQ_API_KEY` in the local `.env` for Q&A. The default Groq model is `openai/gpt-oss-20b`. The MiniLM model needs a first-run download if it is absent from the model cache. Authenticate to FastAPI with the `X-API-Key` header using `NOTICESENSE_API_KEY` from `.env`.
+
+## Demonstration
+
+1. Upload `data/notices/list-of-documents-for-mca-admission.pdf` and choose **Query Uploaded PDF Notice(s)**. Ask for the MCA admission demand draft amount.
+2. Choose **Search Fused Notice Knowledge Base** and ask *For notice NOT_SNDT_003, what were the Open-Meteo maximum temperature and maximum wind speed on the Pune entrance-test date?* The source is the API record for 21 July 2025.
+3. Open **Dataset Fusion & Validation** for the three CSVs and data quality, **EDA & Visualizations** for six fused figures and five findings, and **LLM Evaluation Benchmark** for the paired review.
+
+### Verification snapshot
+
+| Item | Current result |
+|---|---:|
+| Original notices | 35 × 31 |
+| Requested API campus-dates | 19 × 26 |
+| Fused notices | 35 × 56 |
+| Structurally matched / unmatched notices | 19 / 16 |
+| Notices with weather and modeled air quality | 17 |
+| Duplicate raw API keys / rows lost / rows multiplied | 0 / 0 / 0 |
+| Fused missing cells | 765 / 1,960 (39.03%) |
+| Matched 10-question benchmark | Original-only 4 correct, 1 partial, 5 appropriate abstentions. Fused 10 correct. |
+
+The benchmark uses the same 35 notices, model, prompt and retrieval settings for both systems. It shows the benefit of API fields on these five API questions. The original-only index withheld all five unavailable answers and one otherwise relevant answer included an invented API ID. The historical uploaded-PDF assistant is a separate original-app demonstration.
+
+## Regenerate the evidence
+
+Run from the repository root. The source review keeps the existing 35 PDFs and stable IDs. The standard API run replays archived responses. Use `--live` when a corrected key needs recollection.
+
+```powershell
+.\.venv\Scripts\python.exe src/collect_official_notices.py
+.\.venv\Scripts\python.exe src/api_collection.py
+.\.venv\Scripts\python.exe src/data_fusion.py
+.\.venv\Scripts\python.exe src/llm_rag.py
+.\.venv\Scripts\python.exe src/generate_visualizations.py
+.\.venv\Scripts\python.exe src/create_notebook.py
+.\.venv\Scripts\python.exe src/execute_notebook.py
+.\.venv\Scripts\python.exe report/generate_pdf_report.py
 ```
 
-### 3. Configure Environment Variables
-Create a `.env` file in the project root:
-```ini
-GROQ_API_KEY=your_groq_api_key_here
-```
+Running `src/llm_evaluation.py` creates a fresh paired Groq transcript. Inspect the responses against the source PDFs and raw API records, replace the rows in `report/llm_answer_review.csv` with the reviewed transcript digests, and run `src/llm_evaluation.py --summarize`. Rating notes are tied to a particular transcript.
 
-### 4. Run Data Collection, Fusion & Evaluation
-```bash
-python src/generate_datasets.py        # Harvests API data & creates datasets
-python src/data_cleaning.py            # Cleans & normalizes datasets
-python src/data_fusion.py              # Executes Left Join fusion & logs validation
-python src/generate_visualizations.py  # Generates 6 mandatory publication charts
-python src/llm_rag.py                  # Builds Chroma vector DB & runs 10-query benchmark
-python report/generate_pdf_report.py   # Compiles formal report/project_report.pdf
-```
+- [Phase 1 report](report/phase_1_report.pdf), [Phase 2 report](report/phase_2_report.pdf), and [final technical report](report/project_report.pdf).
+- [Parts A–K compliance](report/assignment_compliance.md), [benchmark responses](report/llm_evaluation_results.csv), [review](report/llm_answer_review.csv), and [comparison](report/llm_before_after_summary.csv).
+- [Source review](data/notice_source_review.csv), [manifest](data/official_notice_manifest.csv), [fusion and quality evidence](report/data_quality/), [EDA notebook](notebooks/fusion_eda.ipynb), and [screenshots](SCREENSHOTS/).
+- [Successful API request and response](report/api_request_response.json). External API references include [Nominatim](https://nominatim.org/release-docs/latest/api/Search/), [its usage policy](https://operations.osmfoundation.org/policies/nominatim/), [Open-Meteo historical weather](https://open-meteo.com/en/docs/historical-weather-api), [Open-Meteo air quality](https://open-meteo.com/en/docs/air-quality-api), and [Hipo Universities](https://github.com/Hipo/university-domains-list-api).
 
-### 5. Launch Interactive Applications
-* **Streamlit Web Application:**
-  ```bash
-  streamlit run app.py
-  ```
-* **FastAPI REST Server:**
-  ```bash
-  uvicorn api:app --reload --port 8000
-  ```
+The data join uses `(Campus, Analysis_Date)` and keeps date roles separate. Some date, campus and fee fields remain blank where the PDFs do not establish them. The Churchgate geocode lookup returned no result, so those rows have no environmental enrichment. Hipo lacked VJTI entries and may contain domain aliases. Weather and AQ are gridded historical model estimates. The unsuccessful REST Countries experiment is excluded from the fused dataset. OpenStreetMap data © OpenStreetMap contributors.
 
----
-
-## 👨‍💻 Author & Academic Information
-
-* **Author:** Rajasee Kumbhar
-* **Program:** Master of Computer Applications (MCA)
-* **Department:** P.G. Department of Computer Science
-* **Institution:** SNDT Women's University, Mumbai, Maharashtra, India
-* **Course:** Large Language Models (LLMs) & Retrieval-Augmented Generation (RAG)
-* **Date:** August 31, 2026
+Local development secrets, environments, indexes and backups are excluded from the submission. `src/generate_datasets.py` is historical synthetic example code with a disabled CLI. The older root practical PDF is historical and is excluded from the submission. The course submission dates are administrative records. GitHub publication requires a separately approved action.

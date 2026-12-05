@@ -1,6 +1,6 @@
 # NoticeSenseAI
 
-NoticeSenseAI is an MCA project by Rajasee Kumbhar at SNDT Women’s University. The Streamlit app answers questions about uploaded college circulars and searches a reviewed corpus enriched with historical campus-date API data. The FastAPI gateway exposes the same Q&A, the fused CSV and the reviewed comparison.
+NoticeSenseAI helps students find deadlines, fees, and admission requirements in college circulars. Upload a PDF to ask questions about it, or search the notice collection for campus details and historical weather and air quality data. The Streamlit app also shows how the datasets were combined and compares answers before and after adding the API data.
 
 ## Guide
 
@@ -86,4 +86,3 @@ Running `src/llm_evaluation.py` creates a fresh paired Groq transcript. Inspect 
 
 The data join uses `(Campus, Analysis_Date)` and keeps date roles separate. Some date, campus and fee fields remain blank where the PDFs do not establish them. The Churchgate geocode lookup returned no result, so those rows have no environmental enrichment. Hipo lacked VJTI entries and may contain domain aliases. Weather and AQ are gridded historical model estimates. The unsuccessful REST Countries experiment is excluded from the fused dataset. OpenStreetMap data © OpenStreetMap contributors.
 
-Local development secrets, environments, indexes and backups are excluded from the submission. `src/generate_datasets.py` is historical synthetic example code with a disabled CLI. The older root practical PDF is historical and is excluded from the submission. The course submission dates are administrative records. GitHub publication requires a separately approved action.

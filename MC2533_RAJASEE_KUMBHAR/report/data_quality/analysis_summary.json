@@ -1,0 +1,71 @@
+{
+  "findings": [
+    {
+      "Finding": "The join provides environmental coverage for a subset of source notices.",
+      "Evidence": "17/35 notices have both weather measures. By institution: IIT Bombay, Mumbai: 10/11, SNDT Women's University, Mumbai: 2/12, VJTI, Mumbai: 5/12.",
+      "Interpretation": "Compare the matched subset with the source corpus before making broad claims about all circulars."
+    },
+    {
+      "Finding": "Wetter campus-dates tended to have lower daily maximum temperatures in this sample.",
+      "Evidence": "Across 17 unique campus-dates, rainfall and maximum temperature have Pearson r=-0.67.",
+      "Interpretation": "These are archived environmental conditions on selected dates; the association does not establish a causal or seasonal mechanism."
+    },
+    {
+      "Finding": "Higher modeled PM2.5 accompanies higher modeled air-quality index values in this sample.",
+      "Evidence": "Across 17 unique campus-dates, daily mean PM2.5 and US AQI have Pearson r=0.97.",
+      "Interpretation": "The two API metrics provide related environmental context. AQI itself incorporates pollutant-based indices."
+    },
+    {
+      "Finding": "Linking notice categories to AQI reveals uneven counts of higher-AQI days.",
+      "Evidence": "Interview Schedule has 1/2 matched notices above US AQI 100. Matched counts by category: Admission 1/6, Fee Payment 1/9, Interview Schedule 1/2.",
+      "Interpretation": "The figure identifies which notice groups coincide with elevated model values. Small and selected samples do not establish an institutional ranking."
+    },
+    {
+      "Finding": "The enrichment can describe a verified event day as well as source issue dates.",
+      "Evidence": "Weather-linked date types: issue 14, in-person event 2, scheduled advertisement 1. The Pune test on 2025-07-21 links to 27.2 °C maximum temperature.",
+      "Interpretation": "The original event venue and day make the model output interpretable. Issuing-office dates describe a different kind of context."
+    }
+  ],
+  "before_after": [
+    {
+      "Question": "New attributes",
+      "Result": "25 additional fields including provider values, status and evidence fields, and derived notice duration."
+    },
+    {
+      "Question": "New usable information",
+      "Result": "Venue_Address (17/19), Latitude (17/19), Longitude (17/19), Temperature_Max_C (17/19), Temperature_Min_C (17/19), Precipitation_mm (17/19), Weather_Code (17/19), Wind_Speed_Max_kmh (17/19), PM2_5_ug_m3 (17/19), PM10_ug_m3 (17/19), Air_Quality_Index_US_AQI (17/19), University_Official_Name (14/19), University_Domain (14/19), University_Webpage (14/19)"
+    },
+    {
+      "Question": "New analysis",
+      "Result": "Compare source category to AQI and examine environmental context across 17 verified campus-dates."
+    },
+    {
+      "Question": "New quality problems",
+      "Result": "5 API rows lack a Hipo entry and 2 lack a verified geocode. REST Countries returned no usable values in the earlier experiment."
+    },
+    {
+      "Question": "New relationships",
+      "Result": "Rain vs temperature r=-0.67, PM2.5 vs AQI r=0.97. Chart 12 supports a notice-category comparison."
+    },
+    {
+      "Question": "More useful original variables",
+      "Result": "Campus selects the provider location. The date role tells readers whether the environment refers to issue or event time. Category makes coverage comparable by notice type."
+    }
+  ],
+  "usable_api_fields": {
+    "Venue_Address": 17,
+    "Latitude": 17,
+    "Longitude": 17,
+    "Temperature_Max_C": 17,
+    "Temperature_Min_C": 17,
+    "Precipitation_mm": 17,
+    "Weather_Code": 17,
+    "Wind_Speed_Max_kmh": 17,
+    "PM2_5_ug_m3": 17,
+    "PM10_ug_m3": 17,
+    "Air_Quality_Index_US_AQI": 17,
+    "University_Official_Name": 14,
+    "University_Domain": 14,
+    "University_Webpage": 14
+  }
+}

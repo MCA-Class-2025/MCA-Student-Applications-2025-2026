@@ -1,0 +1,52 @@
+{
+  "Join_Key": "(Campus, Analysis_Date) -> (Campus, Date)",
+  "Fusion_Method": "Left Join, many-to-one",
+  "Original_Records_Count": 35,
+  "API_Records_Count": 19,
+  "Fused_Records_Count": 35,
+  "Original_Attributes_Count": 31,
+  "API_Attributes_Count": 26,
+  "Fused_Attributes_Count": 56,
+  "New_Attributes_Introduced": 25,
+  "Matching_Records": 19,
+  "Unmatched_Original_Records": 16,
+  "Matching_Unique_Key_Pairs": 19,
+  "Unmatched_Original_Key_Pairs": 0,
+  "Unmatched_API_Key_Pairs": 0,
+  "Unmatched_Missing_Campus_Or_Date": 16,
+  "Repeated_Original_Complete_Keys": 0,
+  "Duplicate_Original_IDs": 0,
+  "Duplicate_API_IDs": 0,
+  "Duplicate_API_Composite_Keys": 0,
+  "Records_Lost_During_Fusion": 0,
+  "Records_Added_Through_API": 0,
+  "Fused_Row_Multiplication": 0,
+  "Notices_With_Weather_Data": 17,
+  "Notices_With_Air_Quality_Data": 17,
+  "Conflicting_Values_Detected": 5,
+  "Missing_Values_Original_Cells": 313,
+  "Missing_Values_API_Cells": 48,
+  "Missing_Values_Fused_Cells": 765,
+  "API_Status_Summary": {
+    "Nominatim_API_Status": {
+      "ok": 17,
+      "unmatched": 16,
+      "not_found": 2
+    },
+    "Weather_API_Status": {
+      "ok": 17,
+      "unmatched": 16,
+      "skipped_no_verified_coordinates": 2
+    },
+    "AQ_API_Status": {
+      "ok": 17,
+      "unmatched": 16,
+      "skipped_no_verified_coordinates": 2
+    },
+    "Hipo_API_Status": {
+      "unmatched": 16,
+      "ok": 14,
+      "not_found_previous_collection": 5
+    }
+  }
+}

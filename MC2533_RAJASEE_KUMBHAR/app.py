@@ -15,13 +15,15 @@ import time
 import pandas as pd
 import streamlit as st
 from io import BytesIO
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import hashlib
 
 from utils.loader import load_documents
 from utils.chunker import split_documents
 from utils.retriever import create_vector_store
 from utils.rag_pipeline import ask_question
 from utils.metadata import extract_metadata
-from utils.llm import get_llm
 from utils.api_keys import (
     load_api_keys,
     generate_api_key,
@@ -29,15 +31,7 @@ from utils.api_keys import (
     load_analytics
 )
 
-from api_fusion import (
-    create_fused_dataset,
-    get_location,
-    get_weather,
-    get_air_quality,
-    get_university_info,
-    get_country_info,
-    get_wikipedia_summary
-)
+
 
 
 # =============================================================================
@@ -64,135 +58,26 @@ if "last_files" not in st.session_state:
     st.session_state.last_files = []
 if "notices_metadata" not in st.session_state:
     st.session_state.notices_metadata = []
-if "notice_institution_info" not in st.session_state:
-    st.session_state.notice_institution_info = None
 
 
 # =============================================================================
 # PROCESS UPLOADED PDF NOTICES
 # =============================================================================
 def process_uploaded_files(uploaded_files):
-    os.makedirs("data/notices", exist_ok=True)
-
-    # Remove old PDFs
-    for file in os.listdir("data/notices"):
-        file_path = os.path.join("data/notices", file)
-        if os.path.isfile(file_path):
-            os.remove(file_path)
-
-    # Save uploaded PDFs
-    for uploaded_file in uploaded_files:
-        save_path = os.path.join("data/notices", uploaded_file.name)
-        with open(save_path, "wb") as f:
-            f.write(uploaded_file.getbuffer())
-
-    # Load documents
-    documents = load_documents("data/notices")
-    if len(documents) == 0:
-        st.error("❌ No readable PDF found.")
-        return False
-
-    # Split documents
-    chunks = split_documents(documents)
-    if len(chunks) == 0:
-        st.error("❌ This PDF contains no selectable text. Please upload a text-based PDF.")
-        return False
-
-    # Create vector database
-    create_vector_store(chunks)
-
-    # Extract metadata
-    meta_records = []
+    with TemporaryDirectory(prefix="noticesense-upload-") as directory:
+        for uploaded_file in uploaded_files:
+            Path(directory, Path(uploaded_file.name).name).write_bytes(uploaded_file.getvalue())
+        documents = load_documents(directory)
     for doc in documents:
-        meta = extract_metadata(doc)
-        meta_records.append({
-            "source": os.path.basename(meta.get("source", "Unknown")),
-            "page": meta.get("page", 0) + 1,
-            "category": meta.get("category", "General"),
-            "contains_deadline": meta.get("contains_deadline", False),
-            "deadline": meta.get("deadline", None),
-            "contains_email": meta.get("contains_email", False),
-            "contains_phone": meta.get("contains_phone", False),
-            "text": doc.page_content
-        })
-    st.session_state.notices_metadata = meta_records
-
-    # Extract institution info via LLM
-    try:
-        sample_text = ""
-        for doc in documents[:3]:
-            sample_text += doc.page_content + "\n"
-        sample_text = sample_text[:4000]
-
-        llm = get_llm()
-        prompt_text = f"""
-Identify the primary Educational Institution, University, College, School, or Organization name and its City/Location mentioned in this document text.
-Provide output in strict JSON format: {{"institution": "...", "city": "..."}}
-
-Document Text:
-{sample_text}
-"""
-        response = llm.invoke(prompt_text)
-        cleaned_content = response.content.strip()
-        cleaned_content = re.sub(r"<think>.*?</think>", "", cleaned_content, flags=re.DOTALL).strip()
-        if cleaned_content.startswith("```json"):
-            cleaned_content = cleaned_content[7:]
-        if cleaned_content.endswith("```"):
-            cleaned_content = cleaned_content[:-3]
-        cleaned_content = cleaned_content.strip()
-
-        info = json.loads(cleaned_content)
-        if info.get("institution"):
-            inst_name = info["institution"]
-            city_name = info.get("city", "")
-            search_query = f"{inst_name}, {city_name}" if city_name else inst_name
-
-            loc = get_location(search_query) or get_location(inst_name)
-            wiki = get_wikipedia_summary(inst_name, fallback_title=city_name)
-            uni = get_university_info(inst_name)
-
-            weather_info = None
-            aq_info = None
-            country_info = None
-
-            if loc:
-                try:
-                    w_data = get_weather(loc["latitude"], loc["longitude"])
-                    daily_w = w_data.get("daily", {})
-                    if daily_w and "time" in daily_w:
-                        weather_info = {
-                            "temp_max": daily_w["temperature_2m_max"][0],
-                            "temp_min": daily_w["temperature_2m_min"][0],
-                            "precipitation": daily_w["precipitation_sum"][0],
-                            "weather_code": daily_w["weather_code"][0]
-                        }
-                except Exception as err:
-                    print(f"Weather error: {err}")
-
-                try:
-                    aq_data = get_air_quality(loc["latitude"], loc["longitude"])
-                    if aq_data:
-                        today_str = list(aq_data.keys())[0]
-                        aq_info = aq_data[today_str]
-                except Exception as err:
-                    print(f"AQ error: {err}")
-
-                country_code = loc.get("country_code") or uni.get("alpha_two_code")
-                country_info = get_country_info(country_code)
-
-            st.session_state.notice_institution_info = {
-                "institution": inst_name,
-                "city": city_name,
-                "location": loc,
-                "wikipedia": wiki,
-                "university": uni,
-                "weather": weather_info,
-                "air_quality": aq_info,
-                "country": country_info
-            }
-    except Exception as err:
-        print(f"Error extracting metadata: {err}")
-
+        doc.metadata["source"] = Path(doc.metadata["source"]).name
+    chunks = split_documents([doc for doc in documents if doc.page_content.strip()])
+    if not chunks:
+        st.error("No selectable PDF text found.")
+        return False
+    st.session_state.upload_store = create_vector_store(chunks, session_only=True)
+    st.session_state.notices_metadata = [
+        {**extract_metadata(doc), "text": doc.page_content} for doc in documents
+    ]
     return True
 
 
@@ -212,14 +97,18 @@ with st.sidebar:
     )
 
     if uploaded_files:
-        current_files = sorted([file.name for file in uploaded_files])
+        current_files = sorted((file.name, hashlib.sha256(file.getvalue()).hexdigest()) for file in uploaded_files)
         if current_files != st.session_state.last_files:
             st.session_state.last_files = current_files
             st.session_state.processed = False
 
         if not st.session_state.processed:
             with st.spinner("Processing uploaded notices..."):
-                success = process_uploaded_files(uploaded_files)
+                try:
+                    success = process_uploaded_files(uploaded_files)
+                except Exception as error:
+                    st.error(f"Could not process the uploaded PDFs ({type(error).__name__}).")
+                    success = False
             if success:
                 st.session_state.processed = True
                 st.success("✅ Notices processed successfully!")
@@ -228,7 +117,7 @@ with st.sidebar:
     st.header("📌 Project Details")
     st.write("**Candidate:** Rajasee Kumbhar (MCA)")
     st.write("**Institution:** SNDT Women's University, Mumbai")
-    st.write("**Architecture:** Dual-Mode RAG + 5 Public REST APIs")
+    st.write("**Architecture:** Dual-mode RAG with four data sources")
     
     st.markdown("---")
     st.info("""
@@ -238,7 +127,7 @@ with st.sidebar:
     • Groq LLM Inference
     • Streamlit & FastAPI
     • Nominatim & Open-Meteo
-    • Hipo & REST Countries
+    • Hipo Universities
     """)
 
 
@@ -259,30 +148,25 @@ tab1, tab2, tab3, tab4, tab5 = st.tabs([
 # =============================================================================
 with tab1:
     st.title("🎓 NoticeSenseAI: Intelligent Academic Assistant")
-    st.markdown("Query uploaded PDF circulars **OR** search the complete **50-Notice Multi-API Fused Knowledge Base**.")
+    st.markdown("Ask about your uploaded PDFs or use the reviewed notice corpus with campus-date API context.")
     st.markdown("---")
 
     # Mode Selector
     rag_mode = st.radio(
         "Select Knowledge Retrieval Mode:",
-        ["🔍 Search Fused Master Knowledge Base (50 University Circulars + Live API Context)",
+        ["🔍 Search Fused Notice Knowledge Base",
          "📄 Query Uploaded PDF Notice(s)"],
         horizontal=True
     )
 
     if "Fused" in rag_mode:
         st.subheader("🌐 Fused Multi-API Academic Knowledge Base")
-        st.write("Indexed across 5 universities: **SNDT Women's University**, **University of Mumbai**, **IIT Bombay**, **VJTI**, and **NMIMS**.")
+        st.write("Includes reviewed notices from SNDT Women’s University, VJTI and IIT Bombay.")
         
-        sample_questions = [
-            "What documents are required for MCA admission document verification at SNDT Women's University?",
-            "What is the fee amount for Term II Academic Tuition at SNDT Women's University?",
-            "What is the forecasted maximum temperature and weather at SNDT on the admission deadline?",
-            "What is the verified official webpage URL and web domain for IIT Bombay?",
-            "What is the forecasted Air Quality Index (US AQI) at VJTI Matunga campus for visiting students?",
-            "What are the exact geographic coordinates and address for University of Mumbai Kalina campus?"
-        ]
-        
+        from src.llm_evaluation import build_benchmark_questions
+
+        sample_questions = build_benchmark_questions()["Question"].tolist()
+
         selected_sample = st.selectbox("💡 Select a sample evaluation query (or type below):", ["-- Select a sample question --"] + sample_questions)
         default_q = selected_sample if selected_sample != "-- Select a sample question --" else ""
         
@@ -323,7 +207,7 @@ with tab1:
                     st.session_state.fused_history.append({"question": fused_query, "answer": clean_ans})
 
                 except Exception as e:
-                    st.error(f"Error querying Fused RAG System: {e}")
+                    st.error(f"Fused Q&A failed ({type(e).__name__}). Check the local model and Groq configuration.")
 
         # Fused History
         if st.session_state.fused_history:
@@ -352,7 +236,7 @@ with tab1:
                 ]
                 st.write("**Detected Deadlines**")
                 if deadlines_list:
-                    st.dataframe(pd.DataFrame(deadlines_list), use_container_width=True, hide_index=True)
+                    st.dataframe(pd.DataFrame(deadlines_list), width="stretch", hide_index=True)
                 else:
                     st.info("No explicit deadlines found in uploaded PDF.")
 
@@ -360,12 +244,12 @@ with tab1:
         if st.button("📄 Ask PDF AI"):
             if not pdf_query.strip():
                 st.warning("Please enter a question.")
-            elif not st.session_state.processed:
+            elif not uploaded_files or not st.session_state.processed:
                 st.warning("Please upload and process a PDF notice first via the sidebar.")
             else:
                 try:
                     with st.spinner("Searching document chunks..."):
-                        answer, docs = ask_question(pdf_query)
+                        answer, docs = ask_question(pdf_query, store=st.session_state.upload_store)
                     st.markdown("### 🤖 Response")
                     st.success(answer)
                     st.markdown("#### 📄 Supporting Chunks")
@@ -395,23 +279,41 @@ with tab2:
         df_orig = pd.read_csv(orig_csv)
         df_api = pd.read_csv(api_csv)
 
+        new_cols = len(df_fused.columns) - len(df_orig.columns)
+        lost_rows = len(set(df_orig["Notice_ID"]) - set(df_fused["Notice_ID"]))
         col1, col2, col3, col4 = st.columns(4)
         col1.metric("Original Dataset Records", len(df_orig), f"{len(df_orig.columns)} Columns")
-        col2.metric("API Records (5 APIs)", len(df_api), f"{len(df_api.columns)} Columns")
-        col3.metric("Fused Master Records", len(df_fused), f"{len(df_fused.columns)} Columns (+24 New)")
-        col4.metric("Records Lost in Left Join", "0 (0.0%)", "100% Retained")
+        col2.metric("Requested API campus-dates", len(df_api), f"{len(df_api.columns)} Columns")
+        col3.metric("Fused Master Records", len(df_fused), f"{len(df_fused.columns)} Columns ({new_cols:+d} New)")
+        col4.metric("Records Lost in Left Join", f"{lost_rows}", f"{(len(df_fused)/max(1,len(df_orig))*100):.1f}% Retained")
 
         st.markdown("---")
         
         # Validation Table
         comp_summary = pd.DataFrame([
-            {"Parameter": "Number of Records", "Original Dataset": len(df_orig), "API Dataset": len(df_api), "Fused Master Dataset": len(df_fused), "Status": "100% Preserved"},
-            {"Parameter": "Number of Attributes", "Original Dataset": len(df_orig.columns), "API Dataset": len(df_api.columns), "Fused Master Dataset": len(df_fused.columns), "Status": "+24 New Features"},
-            {"Parameter": "Unique Identifiers", "Original Dataset": df_orig["Notice_ID"].nunique(), "API Dataset": df_api["API_Record_ID"].nunique(), "Fused Master Dataset": df_fused["Notice_ID"].nunique(), "Status": "0 Duplicates"},
-            {"Parameter": "Missing Value Cells", "Original Dataset": int(df_orig.isnull().sum().sum()), "API Dataset": int(df_api.isnull().sum().sum()), "Fused Master Dataset": int(df_fused.isnull().sum().sum()), "Status": "100% Cleaned"},
-            {"Parameter": "Duplicate Rows", "Original Dataset": int(df_orig.duplicated().sum()), "API Dataset": int(df_api.duplicated().sum()), "Fused Master Dataset": int(df_fused.duplicated().sum()), "Status": "Zero Duplicates"}
+            {"Parameter": "Number of Records", "Original Dataset": len(df_orig), "API Dataset": len(df_api), "Fused Master Dataset": len(df_fused)},
+            {"Parameter": "Number of Attributes", "Original Dataset": len(df_orig.columns), "API Dataset": len(df_api.columns), "Fused Master Dataset": len(df_fused.columns)},
+            {"Parameter": "Unique Identifiers", "Original Dataset": df_orig["Notice_ID"].nunique(), "API Dataset": df_api["API_Record_ID"].nunique(), "Fused Master Dataset": df_fused["Notice_ID"].nunique()},
+            {"Parameter": "Missing Value Cells", "Original Dataset": int(df_orig.isnull().sum().sum()), "API Dataset": int(df_api.isnull().sum().sum()), "Fused Master Dataset": int(df_fused.isnull().sum().sum())},
+            {"Parameter": "Duplicate Rows", "Original Dataset": int(df_orig.duplicated().sum()), "API Dataset": int(df_api.duplicated().sum()), "Fused Master Dataset": int(df_fused.duplicated().sum())}
         ])
-        st.dataframe(comp_summary, use_container_width=True, hide_index=True)
+        st.dataframe(comp_summary, width="stretch", hide_index=True)
+
+
+        quality_root = Path("report/data_quality")
+        validation = json.loads((quality_root / "fusion_validation.json").read_text(encoding="utf-8"))
+        st.subheader("Fusion validation and data quality")
+        st.write(
+            f"{validation['Matching_Records']} matched keys, {validation['Unmatched_Original_Records']} unmatched notices, "
+            f"and {validation['Notices_With_Weather_Data']} notices with weather coverage. "
+            f"Row multiplication: {validation['Fused_Row_Multiplication']}."
+        )
+        with st.expander("Source conflicts, status and quality checks"):
+            st.json(validation["API_Status_Summary"], expanded=False)
+            st.dataframe(pd.read_csv(quality_root / "fusion_conflicts.csv"), hide_index=True)
+            st.dataframe(pd.read_csv(quality_root / "consistency_checks.csv"), hide_index=True)
+            st.dataframe(pd.read_csv(quality_root / "column_quality_profile.csv"), hide_index=True)
+            st.dataframe(pd.read_csv(quality_root / "outlier_records.csv"), hide_index=True)
 
         st.markdown("---")
         
@@ -424,13 +326,18 @@ with tab2:
         )
 
         if "Fused" in dataset_choice:
-            st.markdown("#### 📂 Preview: Fused Master Dataset (50 Rows × 37 Columns)")
-            st.dataframe(df_fused, use_container_width=True, height=400)
+            st.markdown(f"#### 📂 Preview: Fused Master Dataset ({len(df_fused)} Rows × {len(df_fused.columns)} Columns)")
+            st.dataframe(df_fused, width="stretch", height=400)
             
-            # Excel & CSV Download Buttons
+            # Excel & CSV Download Buttons (strip illegal XML control chars from PDF excerpts)
             excel_buf = BytesIO()
+            df_excel_safe = df_fused.copy()
+            for _c in df_excel_safe.select_dtypes(include=["object", "string"]).columns:
+                df_excel_safe[_c] = df_excel_safe[_c].apply(
+                    lambda v: re.sub(r"[\x00-\x08\x0b\x0c\x0e-\x1f]", "", v) if isinstance(v, str) else v
+                )
             with pd.ExcelWriter(excel_buf, engine="openpyxl") as writer:
-                df_fused.to_excel(writer, index=False, sheet_name="Fused_Data")
+                df_excel_safe.to_excel(writer, index=False, sheet_name="Fused_Data")
             excel_buf.seek(0)
             
             d_col1, d_col2 = st.columns(2)
@@ -450,8 +357,8 @@ with tab2:
                 )
 
         elif "Original" in dataset_choice:
-            st.markdown("#### 📂 Preview: Original Notices Dataset (50 Rows × 13 Columns)")
-            st.dataframe(df_orig, use_container_width=True, height=400)
+            st.markdown(f"#### 📂 Preview: Original Notices Dataset ({len(df_orig)} Rows × {len(df_orig.columns)} Columns)")
+            st.dataframe(df_orig, width="stretch", height=400)
             st.download_button(
                 "⬇ Download Original Dataset (CSV)",
                 data=df_orig.to_csv(index=False),
@@ -459,8 +366,8 @@ with tab2:
                 mime="text/csv"
             )
         else:
-            st.markdown("#### 📂 Preview: API Harvested Dataset (35 Rows × 23 Columns)")
-            st.dataframe(df_api, use_container_width=True, height=400)
+            st.markdown(f"#### 📂 Preview: API Harvested Dataset ({len(df_api)} Rows × {len(df_api.columns)} Columns)")
+            st.dataframe(df_api, width="stretch", height=400)
             st.download_button(
                 "⬇ Download API Dataset (CSV)",
                 data=df_api.to_csv(index=False),
@@ -468,102 +375,69 @@ with tab2:
                 mime="text/csv"
             )
     else:
-        st.warning("Datasets are being generated. Run `python src/generate_datasets.py` to populate.")
+        st.warning("Datasets not found. Run `python src/collect_official_notices.py`, `python src/api_collection.py`, and `python src/data_fusion.py` to populate.")
 
 
 # =============================================================================
 # TAB 3: EXPLORATORY DATA ANALYSIS & VISUALIZATIONS
 # =============================================================================
 with tab3:
-    st.title("📊 Exploratory Data Analysis (EDA) Dashboard")
-    st.markdown("All **6 mandatory publication-grade visualizations** required for Part E of the report.")
-    st.markdown("---")
-
-    v_tab1, v_tab2, v_tab3, v_tab4, v_tab5, v_tab6 = st.tabs([
-        "1. Univariate Distribution",
-        "2. Campus Boxplot",
-        "3. Fee vs Weather (Bivariate)",
-        "4. Pollutants vs Category (Bivariate)",
-        "5. Correlation Heatmap",
-        "6. Fusion Travel Advisory Insight"
-    ])
-
-    with v_tab1:
-        st.subheader("1. Univariate Distribution Analysis: Temperature & Fees")
-        st.image("screenshots/07_eda_univariate_distribution.png", use_container_width=True)
-        st.info("💡 **Statistical Insight:** Maximum temperatures follow a normal distribution (Mean = 30.5°C, Std = 1.38°C). Fee amounts exhibit a bimodal distribution distinguishing processing fees (₹300-₹1,200) from semester tuition fees (₹35,000-₹1,05,000).")
-
-    with v_tab2:
-        st.subheader("2. Grouped Boxplot: US Air Quality Index (AQI) Dispersion across Campuses")
-        st.image("screenshots/08_eda_univariate_boxplot.png", use_container_width=True)
-        st.info("💡 **Statistical Insight:** Campuses near industrial transit corridors (Matunga / Kalina) display elevated AQI values (110–138), demonstrating moderate air quality under EPA standards.")
-
-    with v_tab3:
-        st.subheader("3. Bivariate Analysis: Circular Fee Amount vs Maximum Reporting Temperature")
-        st.image("screenshots/09_eda_bivariate_weather_vs_fee.png", use_container_width=True)
-        st.info("💡 **Statistical Insight:** High-fee admission verification deadlines (>₹60,000) are clustered during peak daytime temperatures (31.5°C–33.0°C), indicating candidate heat exposure during in-person reporting.")
-
-    with v_tab4:
-        st.subheader("4. Bivariate Analysis: Environmental Pollution Metrics across Notice Categories")
-        st.image("screenshots/10_eda_bivariate_aqi_vs_category.png", use_container_width=True)
-        st.info("💡 **Statistical Insight:** Admissions and Interview categories register higher mean US AQI (108.5) compared to routine internal examination notices (94.2).")
-
-    with v_tab5:
-        st.subheader("5. Multivariate Correlation Heatmap: Integrated Academic & Atmospheric Features")
-        st.image("screenshots/11_eda_multivariate_correlation_heatmap.png", use_container_width=True)
-        st.info("💡 **Statistical Insight:** Strong positive linear correlation between PM2.5 and US AQI (r = 0.94); moderate inverse correlation between precipitation and max temperature (r = -0.68).")
-
-    with v_tab6:
-        st.subheader("6. API Fusion Insight: Campus Travel Advisory Score vs Reporting Urgency")
-        st.image("screenshots/12_eda_fused_insight_travel_advisory.png", use_container_width=True)
-        st.info("💡 **Statistical Insight:** Demonstrates the newly derived Campus Travel Advisory Index combining short notice urgency (<7 days), elevated temperatures, and particulate pollution for travelling students.")
+    st.title("Exploratory data analysis")
+    st.caption("API-only statistics use unique campus-dates. Cross-source figures use matched notices.")
+    eda = Path("report/data_quality")
+    st.subheader("Original notice dataset")
+    st.image("SCREENSHOTS/06_eda_original_dataset.png", width="stretch")
+    plots = [
+        ("Distribution", "07_eda_univariate_distribution.png"),
+        ("Campus boxplot", "08_eda_univariate_boxplot.png"),
+        ("Rain and temperature", "09_eda_bivariate_rainfall_temperature.png"),
+        ("Rain by category", "10_eda_bivariate_rainfall_by_category.png"),
+        ("Correlation heatmap", "11_eda_multivariate_correlation_heatmap.png"),
+        ("Fusion insight", "12_eda_fusion_aqi_by_category.png"),
+    ]
+    for plot_tab, (name, image) in zip(st.tabs([name for name, _ in plots]), plots):
+        with plot_tab:
+            st.image(f"SCREENSHOTS/{image}", width="stretch")
+    with st.expander("Data quality and summary statistics"):
+        st.image("SCREENSHOTS/13_data_quality_missingness.png", width="stretch")
+        st.dataframe(pd.read_csv(eda / "eda_statistics.csv"), hide_index=True)
+    analysis = json.loads((eda / "analysis_summary.json").read_text(encoding="utf-8"))
+    st.subheader("Before and after data fusion")
+    st.dataframe(pd.DataFrame(analysis["before_after"]), hide_index=True)
+    st.subheader("Five findings")
+    for insight in analysis["findings"]:
+        with st.expander(insight["Finding"]):
+            st.write(insight["Evidence"])
+            st.write(insight["Interpretation"])
 
 
-# =============================================================================
-# TAB 4: LLM EVALUATION BENCHMARK & BEFORE/AFTER MATRIX
-# =============================================================================
 with tab4:
-    st.title("🔬 LLM Testing & Before/After Evaluation Benchmark")
-    st.markdown("Empirical quantification of LLM performance on **Set 1 (Original Circulars)** and **Set 2 (Multi-API Fused Knowledge)**.")
-    st.markdown("---")
-
-    # Before vs After Comparison Matrix Table
-    st.subheader("📊 Before vs After Fusion Accuracy Matrix (Part J)")
-    eval_matrix_df = pd.DataFrame([
-        {"Evaluation Parameter": "Total Questions Evaluated", "Before API Fusion (Baseline RAG)": "10 Questions", "After API Fusion (Enhanced RAG)": "10 Questions", "Empirical Benefit": "Standardized Benchmark"},
-        {"Evaluation Parameter": "Correct Answers", "Before API Fusion (Baseline RAG)": "5 / 10 (50.0%)", "After API Fusion (Enhanced RAG)": "10 / 10 (100.0%)", "Empirical Benefit": "+50.0% Absolute Accuracy Gain"},
-        {"Evaluation Parameter": "Out-of-Domain Failures", "Before API Fusion (Baseline RAG)": "5 / 10 (50.0%)", "After API Fusion (Enhanced RAG)": "0 / 10 (0.0%)", "Empirical Benefit": "Complete Elimination of Failures"},
-        {"Evaluation Parameter": "Information Completeness", "Before API Fusion (Baseline RAG)": "Text Only", "After API Fusion (Enhanced RAG)": "Document + Real-time Context", "Empirical Benefit": "Multi-Modal Grounded Context"},
-        {"Evaluation Parameter": "Hallucination Rate", "Before API Fusion (Baseline RAG)": "~40% on External Queries", "After API Fusion (Enhanced RAG)": "0.0% (Grounded)", "Empirical Benefit": "100% Vector Store Grounding"},
-        {"Evaluation Parameter": "Average Query Latency", "Before API Fusion (Baseline RAG)": "~1,200 ms", "After API Fusion (Enhanced RAG)": "~1,850 ms", "Empirical Benefit": "Fast Inference with Enriched Prompt"}
-    ])
-    st.dataframe(eval_matrix_df, use_container_width=True, hide_index=True)
-
-    st.markdown("---")
-    st.subheader("📋 10 Benchmark Evaluation Test Cases (Part I)")
-
-    eval_results_path = "report/llm_evaluation_results.csv"
-    if os.path.exists(eval_results_path):
-        df_eval_log = pd.read_csv(eval_results_path)
-        
-        # Display Set 1 & Set 2 in clean tables
-        set1_df = df_eval_log[df_eval_log["Test_Set"] == "Set 1 (Original)"]
-        set2_df = df_eval_log[df_eval_log["Test_Set"] == "Set 2 (API Fused)"]
-        
-        st.markdown("#### 📘 Set 1: Questions Answerable from Original Dataset (Internal Circulars)")
-        st.dataframe(set1_df[["Question_ID", "Question", "Expected_Answer", "LLM_Response", "Is_Correct"]], use_container_width=True, hide_index=True)
-        
-        st.markdown("#### 📙 Set 2: Questions Requiring API / Fused Knowledge (External APIs)")
-        st.dataframe(set2_df[["Question_ID", "Question", "Expected_Answer", "LLM_Response", "Is_Correct"]], use_container_width=True, hide_index=True)
-
-        st.download_button(
-            "⬇ Download Evaluation Benchmark Log (CSV)",
-            data=df_eval_log.to_csv(index=False),
-            file_name="NoticeSenseAI_LLM_Evaluation_Results.csv",
-            mime="text/csv"
-        )
+    st.title("Original-only versus fused RAG")
+    st.caption("Same notice corpus, model, prompt and retrieval settings. All answers were reviewed against their sources.")
+    summary_path = Path("report/llm_before_after_summary.csv")
+    result_path = Path("report/llm_evaluation_results.csv")
+    if summary_path.is_file() and result_path.is_file():
+        summary = pd.read_csv(summary_path)
+        log = pd.read_csv(result_path, keep_default_na=False)
+        if "Correctness" in log and "Evaluation Parameter" in summary and len(log) == 20:
+            st.table(summary)
+            selected = st.selectbox("Inspect one of ten paired responses", log["Question_ID"].unique())
+            pairing = log[log["Question_ID"].eq(selected)]
+            st.markdown(pairing.iloc[0]["Question"])
+            st.write("Expected answer", pairing.iloc[0]["Expected_Answer"])
+            st.caption(pairing.iloc[0]["Supporting_Record"])
+            for col, row in zip(st.columns(2), pairing.itertuples()):
+                with col:
+                    st.subheader(row.System)
+                    st.write(row.Actual_Response)
+                    st.caption(f"{row.Correctness} · {row.Latency_ms:.0f} ms · {row.Retrieved_Sources}")
+                    st.write(row.Review_Reason)
+            st.download_button("Download reviewed evaluation CSV", result_path.read_bytes(),
+                               file_name="NoticeSenseAI_LLM_Evaluation_Results.csv", mime="text/csv")
+        else:
+            st.info("The current paired responses have not been fully reviewed yet.")
     else:
-        st.info("Run `python src/llm_rag.py` to generate the evaluation benchmark log.")
+        st.info("Generate the reviewed evaluation files to see the comparison.")
 
 
 # =============================================================================
@@ -596,19 +470,25 @@ with tab5:
             for k, v in keys_dict.items():
                 keys_data.append({
                     "Label": v["label"],
-                    "Key Identifier": f"{k[:9]}...",
+                    "Key Identifier": v.get("prefix", f"{k[:9]}..."),
+                    "Status": v.get("status", "active"),
+                    "Source": v.get("source", "store"),
                     "Created At": v["created_at"][:19].replace("T", " "),
                     "raw_key": k
                 })
             keys_df = pd.DataFrame(keys_data)
-            st.dataframe(keys_df[["Label", "Key Identifier", "Created At"]], use_container_width=True, hide_index=True)
-            
-            revoke_label = st.selectbox("Select key to revoke:", options=keys_df["Label"].tolist())
-            if st.button("🔴 Revoke Selected Key", type="secondary"):
-                selected_row = keys_df[keys_df["Label"] == revoke_label].iloc[0]
-                if revoke_api_key(selected_row["raw_key"]):
-                    st.success(f"Revoked key '{revoke_label}' successfully!")
-                    st.rerun()
+            st.dataframe(keys_df[["Label", "Key Identifier", "Status", "Created At"]], width="stretch", hide_index=True)
+
+            revocable_df = keys_df[(keys_df["Source"] != "env") & (keys_df["Status"] == "active")]
+            if not revocable_df.empty:
+                revoke_label = st.selectbox("Select key to revoke:", options=revocable_df["Label"].tolist())
+                if st.button("🔴 Revoke Selected Key", type="secondary"):
+                    selected_row = revocable_df[revocable_df["Label"] == revoke_label].iloc[0]
+                    if revoke_api_key(selected_row["raw_key"]):
+                        st.success(f"Revoked key '{revoke_label}' successfully!")
+                        st.rerun()
+            else:
+                st.caption("Active environment keys are rotated via `.env`.")
 
     with layout_col2:
         st.subheader("📊 API Request Analytics & Telemetry")
@@ -663,5 +543,5 @@ st.markdown("---")
 st.caption(
     "NoticeSenseAI • Intelligent College Circular & Deadline Assistant • "
     "P.G. Department of Computer Science, SNDT Women's University, Mumbai • "
-    "Built using Streamlit, LangChain, ChromaDB, Hugging Face Embeddings, Groq LLM, Nominatim, Open-Meteo, Hipo Universities, and REST Countries APIs."
+    "Built with Streamlit, LangChain, ChromaDB, MiniLM and Groq. Data sources: Nominatim, Open-Meteo weather and air quality, and Hipo Universities."
 )

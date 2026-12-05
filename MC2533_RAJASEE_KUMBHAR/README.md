@@ -2,7 +2,7 @@
 
 NoticeSenseAI is an MCA project by Rajasee Kumbhar at SNDT Women’s University. The Streamlit app answers questions about uploaded college circulars and searches a reviewed corpus enriched with historical campus-date API data. The FastAPI gateway exposes the same Q&A, the fused CSV and the reviewed comparison.
 
-## Professor’s review guide
+## Guide
 
 **Rajasee Kumbhar · MC2533**
 

@@ -1,6 +1,29 @@
+# Virtual environments
 venv/
+.venv/
+.noticesense-local/
+
+# Python caches
 __pycache__/
-vectorstore/
-.env
 *.pyc
+*.pyo
+*.pyd
+
+# Vector stores & local runtime data
+vectorstore/
+
+# Secrets & credentials
+.env
+.env.*
+!.env.example
+api_keys.json
+api_keys.legacy.json
+api_usage_analytics.json
+
+# Packaging, archives & temporary files
+*.zip
+project_structure.txt
 .DS_Store
+Thumbs.db
+.ipynb_checkpoints/
+report/*_v1_pre_unicode_fix.csv

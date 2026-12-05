@@ -1,5 +1,7 @@
 import os
 import shutil
+from pathlib import Path
+from tempfile import TemporaryDirectory
 from fastapi import FastAPI, Security, HTTPException, status, Depends, UploadFile, File
 from fastapi.security.api_key import APIKeyHeader
 from pydantic import BaseModel
@@ -75,13 +77,13 @@ async def api_ask_question(req: AskRequest, api_key: str = Security(get_api_key)
         }
     except Exception as e:
         log_api_request(api_key, "/api/ask", "POST", 500)
-        raise HTTPException(status_code=500, detail=str(e))
+        raise HTTPException(status_code=500, detail=f"Operation failed ({type(e).__name__}).")
 
 
 @app.post("/api/fused-ask")
 async def api_fused_ask_question(req: AskRequest, api_key: str = Security(get_api_key)):
     """
-    Ask a natural language query against the comprehensive Fused 50-Notice Multi-API Knowledge Base.
+    Query the reviewed fused notice index.
     """
     try:
         from src.llm_rag import FusedRAGSystem
@@ -93,6 +95,9 @@ async def api_fused_ask_question(req: AskRequest, api_key: str = Security(get_ap
                 "source": doc.metadata.get("source", "Fused Notice"),
                 "institution": doc.metadata.get("institution", "Unknown"),
                 "category": doc.metadata.get("category", "General"),
+                "notice_id": doc.metadata.get("notice_id"),
+                "api_record_id": doc.metadata.get("api_record_id"),
+                "source_url": doc.metadata.get("source_url"),
                 "deadline": doc.metadata.get("deadline", "N/A"),
                 "content_preview": doc.page_content[:300] + "..."
             })
@@ -105,13 +110,13 @@ async def api_fused_ask_question(req: AskRequest, api_key: str = Security(get_ap
         }
     except Exception as e:
         log_api_request(api_key, "/api/fused-ask", "POST", 500)
-        raise HTTPException(status_code=500, detail=str(e))
+        raise HTTPException(status_code=500, detail=f"Operation failed ({type(e).__name__}).")
 
 
 @app.get("/api/fused-master-dataset")
 async def api_get_master_fused_dataset(api_key: str = Security(get_api_key)):
     """
-    Fetch the complete 50-record 37-column fused master academic notices dataset.
+    Fetch the current fused notices and return missing values as JSON null.
     """
     try:
         csv_path = "data/fused_dataset.csv"
@@ -119,7 +124,7 @@ async def api_get_master_fused_dataset(api_key: str = Security(get_api_key)):
             raise FileNotFoundError("data/fused_dataset.csv does not exist.")
         import pandas as pd
         df = pd.read_csv(csv_path)
-        records = df.to_dict(orient="records")
+        records = df.astype(object).where(df.notna(), None).to_dict(orient="records")
         log_api_request(api_key, "/api/fused-master-dataset", "GET", 200)
         return {
             "total_records": len(records),
@@ -128,30 +133,35 @@ async def api_get_master_fused_dataset(api_key: str = Security(get_api_key)):
         }
     except Exception as e:
         log_api_request(api_key, "/api/fused-master-dataset", "GET", 500)
-        raise HTTPException(status_code=500, detail=str(e))
+        raise HTTPException(status_code=500, detail=f"Operation failed ({type(e).__name__}).")
 
 
 @app.get("/api/evaluation-results")
 async def api_get_evaluation_results(api_key: str = Security(get_api_key)):
     """
-    Fetch the 10-query benchmark evaluation results (Set 1 & Set 2) and accuracy matrix.
+    Fetch the empirical benchmark evaluation results (Set 1 & Set 2) and computed accuracy.
     """
     try:
         eval_csv = "report/llm_evaluation_results.csv"
         if not os.path.exists(eval_csv):
             raise FileNotFoundError("Evaluation CSV not found.")
         import pandas as pd
-        df = pd.read_csv(eval_csv)
-        records = df.to_dict(orient="records")
-        log_api_request(api_key, "/api/evaluation-results", "GET", 200)
-        return {
-            "total_queries_tested": len(records),
-            "accuracy": "100.0%",
-            "results": records
+        df = pd.read_csv(eval_csv, keep_default_na=False)
+        if len(df) != 20 or "Correctness" not in df:
+            raise HTTPException(status_code=503, detail="The current benchmark has not been fully reviewed.")
+        accuracy = {
+            name: f"{group['Correctness'].eq('Correct').mean():.1%}"
+            for name, group in df.groupby("System")
         }
+        log_api_request(api_key, "/api/evaluation-results", "GET", 200)
+        return {"total_queries_tested": df["Question_ID"].nunique(),
+                "total_responses": len(df), "baseline_accuracy": accuracy.get("Original-only"),
+                "enhanced_accuracy": accuracy.get("Fused"), "results": df.to_dict(orient="records")}
+    except HTTPException:
+        raise
     except Exception as e:
         log_api_request(api_key, "/api/evaluation-results", "GET", 500)
-        raise HTTPException(status_code=500, detail=str(e))
+        raise HTTPException(status_code=500, detail=f"Operation failed ({type(e).__name__}).")
 
 
 @app.get("/api/fused-data")
@@ -176,7 +186,7 @@ async def api_get_fused_data(locations: str, api_key: str = Security(get_api_key
         return records
     except Exception as e:
         log_api_request(api_key, "/api/fused-data", "GET", 500)
-        raise HTTPException(status_code=500, detail=str(e))
+        raise HTTPException(status_code=500, detail=f"Operation failed ({type(e).__name__}).")
 
 
 @app.post("/api/upload")
@@ -184,32 +194,24 @@ async def api_upload_notice(file: UploadFile = File(...), api_key: str = Securit
     """
     Upload a new PDF notice to rebuild the vector database and extract metadata.
     """
-    if not file.filename.endswith(".pdf"):
+    if not file.filename or not Path(file.filename).suffix.lower() == ".pdf":
         log_api_request(api_key, "/api/upload", "POST", 400)
         raise HTTPException(status_code=400, detail="Only PDF files are supported.")
     
-    # Target notice save path
-    os.makedirs("data/notices", exist_ok=True)
-    
-    # Remove previous documents in notices folder
-    for old_file in os.listdir("data/notices"):
-        file_path = os.path.join("data/notices", old_file)
-        if os.path.isfile(file_path):
-            os.remove(file_path)
-            
-    # Save the new file
-    save_path = os.path.join("data/notices", file.filename)
     try:
-        with open(save_path, "wb") as buffer:
-            shutil.copyfileobj(file.file, buffer)
-            
-        # Re-initialize vector store
-        documents = load_documents("data/notices")
+        name = Path(file.filename).name
+        with TemporaryDirectory(prefix="noticesense-api-upload-") as directory:
+            path = Path(directory, name)
+            with path.open("wb") as buffer:
+                shutil.copyfileobj(file.file, buffer)
+            documents = load_documents(directory)
+        for doc in documents:
+            doc.metadata["source"] = name
         if not documents:
             log_api_request(api_key, "/api/upload", "POST", 422)
             raise HTTPException(status_code=422, detail="No readable content found in PDF.")
             
-        chunks = split_documents(documents)
+        chunks = split_documents([doc for doc in documents if doc.page_content.strip()])
         if not chunks:
             log_api_request(api_key, "/api/upload", "POST", 422)
             raise HTTPException(status_code=422, detail="PDF has no selectable text.")
@@ -233,6 +235,8 @@ async def api_upload_notice(file: UploadFile = File(...), api_key: str = Securit
             "message": f"Successfully processed '{file.filename}' and rebuilt vector store.",
             "notice_metadata": meta_records
         }
+    except HTTPException:
+        raise
     except Exception as e:
         log_api_request(api_key, "/api/upload", "POST", 500)
-        raise HTTPException(status_code=500, detail=str(e))
+        raise HTTPException(status_code=500, detail=f"Operation failed ({type(e).__name__}).")

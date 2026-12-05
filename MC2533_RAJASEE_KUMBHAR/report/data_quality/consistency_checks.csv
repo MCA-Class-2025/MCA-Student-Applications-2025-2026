@@ -1,0 +1,12 @@
+Check,Violations,Details
+Allowed notice categories,0,Unexpected values: 
+Institution spelling variants,0,Case and punctuation variants of an institution label. Hipo aliases are kept as separate source attributes.
+Valid non-negative values and geographic bounds,0,"Checks fee, precipitation, wind, pollution and geographic coordinate bounds."
+Deadline_Date on or after Opening_Date,0,Evaluated on 12 complete records.
+Event_End_Date on or after Event_Date,0,Evaluated on 4 complete records.
+Notice_ID Alphanumeric Format,0,Checks for stray commas/spaces in Notice_ID.
+Malformed Hipo URLs,0,Requires an HTTP(S) scheme and host.
+URL Protocol Consistency (http vs https),14,Count of institutional URLs using unencrypted http:// instead of https://.
+Date Ordering (Deadline_Date >= Notice_Date),0,Evaluated on 15 records containing both dates.
+Non-Negative Fee Amount,0,Checks for negative monetary values.
+Meteorological Range (Min Temp <= Max Temp),0,Verifies physical consistency of API temperature fields.

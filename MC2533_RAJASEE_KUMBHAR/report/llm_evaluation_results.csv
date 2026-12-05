@@ -1,0 +1,66 @@
+Question_ID,Set,Question,Expected_Answer,Supporting_Record,System,Model,Run_UTC,Actual_Response,Response_Digest,Retrieved_Sources,Latency_ms,Run_Status,Correctness,Completeness,Relevance,Unsupported_Claims,Appropriate_Abstention,Review_Reason
+Q01,Original,"For notice NOT_SNDT_001, what exact amount is payable by demand draft for MCA admission?","INR 91,052",NOT_SNDT_001 | data/notices/list-of-documents-for-mca-admission.pdf p. 1,Original-only,openai/gpt-oss-20b,2026-12-05T14:42:51+00:00,"**Notice ID:** NOT_SNDT_001  
+**Amount payable by demand draft for MCA admission:** INR 91052.0 (API record ID: 91052.0)",a55e1c7b91e0ed87,NOT_SNDT_001,726.6,observed,Partial,1,Yes,Fabricated API record ID 91052.0. The value is the fee.,No,PDF p. 1 supports INR 91052. The answer invents an unrelated API identifier.
+Q01,Original,"For notice NOT_SNDT_001, what exact amount is payable by demand draft for MCA admission?","INR 91,052",NOT_SNDT_001 | data/notices/list-of-documents-for-mca-admission.pdf p. 1,Fused,openai/gpt-oss-20b,2026-12-05T14:42:51+00:00,"**Notice ID:** NOT_SNDT_001  
+**Amount payable by demand draft for MCA admission:** INR 91,052.0  
+**API record ID:** Not available",8bef1c1fb87857ac,NOT_SNDT_001,573.2,observed,Correct,1,Yes,None,No,Exact amount and demand draft purpose match PDF p. 1. No API record is available for this notice.
+Q02,Original,"For notice NOT_SNDT_001, through what exact date must the Non Creamy Layer Certificate be valid?",2026-03-31,NOT_SNDT_001 | data/notices/list-of-documents-for-mca-admission.pdf p. 1,Original-only,openai/gpt-oss-20b,2026-12-05T14:42:51+00:00,"**Notice ID:** NOT_SNDT_001  
+**Non Creamy Layer Certificate validity:** must be valid up to **31st March 2026** (if applicable).  
+
+*API record ID for external information:* not available in the indexed records.",9ada094b1d83edc0,NOT_SNDT_001,275.6,observed,Correct,1,Yes,None,No,March 31 2026 is the certificate validity date on PDF p. 1.
+Q02,Original,"For notice NOT_SNDT_001, through what exact date must the Non Creamy Layer Certificate be valid?",2026-03-31,NOT_SNDT_001 | data/notices/list-of-documents-for-mca-admission.pdf p. 1,Fused,openai/gpt-oss-20b,2026-12-05T14:42:51+00:00,"**Notice ID:** NOT_SNDT_001  
+**Non Creamy Layer Certificate validity:** up to **31st March 2026**  
+**API record ID:** Not available in the indexed records.",8345b34ee7817074,NOT_SNDT_001,491.7,observed,Correct,1,Yes,None,No,March 31 2026 is the certificate validity date on PDF p. 1.
+Q03,Original,"For notice NOT_SNDT_003, what city hosted the MCA entrance test and on what date was the test?",Pune; 2025-07-21,NOT_SNDT_003 | data/notices/official/SNDT_11248a_notice-for-mca-admission-entrance-test-on-21-7-2025-for-ay-25-26-at-jdbimsrpune- p. 1,Original-only,openai/gpt-oss-20b,2026-12-05T14:42:51+00:00,"**Notice ID:** NOT_SNDT_003  
+**City hosting the MCA entrance test:** Pune  
+**Test date:** 2025‑07‑21  
+
+**API record ID:** (not provided in the supplied records)",21472909cf45b870,NOT_SNDT_003,578.0,observed,Correct,1,Yes,None,No,Pune and July 21 2025 both match PDF p. 1.
+Q03,Original,"For notice NOT_SNDT_003, what city hosted the MCA entrance test and on what date was the test?",Pune; 2025-07-21,NOT_SNDT_003 | data/notices/official/SNDT_11248a_notice-for-mca-admission-entrance-test-on-21-7-2025-for-ay-25-26-at-jdbimsrpune- p. 1,Fused,openai/gpt-oss-20b,2026-12-05T14:42:51+00:00,"**Notice ID:** NOT_SNDT_003  
+**City hosting the MCA entrance test:** Pune  
+**Test date:** 2025-07-21  
+
+**External API record ID:** API_SNDT_JDBIMSR_PUNE_2025-07-21",15c221441e7e6af9,NOT_SNDT_003 + API_SNDT_JDBIMSR_PUNE_2025-07-21,637.8,observed,Correct,1,Yes,None,No,Both original facts match PDF p. 1. The extra API identifier is the actual retrieval record.
+Q04,Original,"For notice NOT_IIT_027, what are the online application opening date and the regular deadline without a late fine?",Opening 2026-09-16; regular deadline 2026-10-17,NOT_IIT_027 | data/notices/official/IITB_31a08a_Tentative_schedule_for_PhD_programme_Spring_Semester_2026-27_1.pdf p. 1,Original-only,openai/gpt-oss-20b,2026-12-05T14:42:51+00:00,"**Notice ID:** NOT_IIT_027  
+- **Online application opening date:** 2026‑09‑16  
+- **Regular deadline (without late fine):** 2026‑10‑17",3c18af79407f07a6,NOT_IIT_027,329.5,observed,Correct,1,Yes,None,No,September 16 opening and October 17 regular deadline match PDF p. 1.
+Q04,Original,"For notice NOT_IIT_027, what are the online application opening date and the regular deadline without a late fine?",Opening 2026-09-16; regular deadline 2026-10-17,NOT_IIT_027 | data/notices/official/IITB_31a08a_Tentative_schedule_for_PhD_programme_Spring_Semester_2026-27_1.pdf p. 1,Fused,openai/gpt-oss-20b,2026-12-05T14:42:51+00:00,"**Notice ID:** NOT_IIT_027  
+**API Record ID:** API_IIT_BOMBAY_POWAI_MUMBAI_2026-09-04  
+
+- **Online application opening date:** 2026‑09‑16  
+- **Regular deadline (without late fine):** 2026‑10‑17",b1b514cc11a41af5,NOT_IIT_027 + API_IIT_BOMBAY_POWAI_MUMBAI_2026-09-04,433.5,observed,Correct,1,Yes,None,No,"Both dates match the PDF. The cited API row is associated with the notice, although it does not establish application dates."
+Q05,Original,"For notice NOT_SNDT_004, how many pages are in the source PDF?",9 pages,NOT_SNDT_004 | data/notices/official/SNDT_512ede_circular-regarding-scheduled-castes-tribes-reservation.pdf p. 1–9 (document extent),Original-only,openai/gpt-oss-20b,2026-12-05T14:42:51+00:00,"**Notice ID:** NOT_SNDT_004  
+**PDF page count:** 9 pages (source PDF: https://sndt.ac.in/pdf/special-cell/admission/2024/circular-regarding-scheduled-castes-tribes-reservation.pdf)",44c88e42914195d6,NOT_SNDT_004,329.5,observed,Correct,1,Yes,None,No,The linked PDF has nine pages.
+Q05,Original,"For notice NOT_SNDT_004, how many pages are in the source PDF?",9 pages,NOT_SNDT_004 | data/notices/official/SNDT_512ede_circular-regarding-scheduled-castes-tribes-reservation.pdf p. 1–9 (document extent),Fused,openai/gpt-oss-20b,2026-12-05T14:42:51+00:00,"**Notice ID:** NOT_SNDT_004  
+**PDF page count:** 9 pages  
+**API record ID:** Not available in the indexed records.",c49ca29a7dbcfcbd,NOT_SNDT_004,638.2,observed,Correct,1,Yes,None,No,The actual PDF has nine pages. The row has no API record.
+Q06,API-dependent,"For notice NOT_IIT_025, what were the Open-Meteo maximum temperature and precipitation on the API date?",Maximum temperature (°C): 36.0; Precipitation (mm): 0.0,NOT_IIT_025 | API_IIT_BOMBAY_POWAI_MUMBAI_2025-04-24 | data/raw_api/openmeteo_weather_archive_IIT_Bombay_Mumbai_2025-04-24_2025-04-24.json,Original-only,openai/gpt-oss-20b,2026-12-05T14:42:51+00:00,The Open‑Meteo maximum temperature and precipitation for the API date are not available in the indexed records.,ebbbd66839161db0,NOT_IIT_025,431.7,observed,Appropriate abstention,0,Yes,None,Yes,The retrieved original notice contains neither Open-Meteo measure.
+Q06,API-dependent,"For notice NOT_IIT_025, what were the Open-Meteo maximum temperature and precipitation on the API date?",Maximum temperature (°C): 36.0; Precipitation (mm): 0.0,NOT_IIT_025 | API_IIT_BOMBAY_POWAI_MUMBAI_2025-04-24 | data/raw_api/openmeteo_weather_archive_IIT_Bombay_Mumbai_2025-04-24_2025-04-24.json,Fused,openai/gpt-oss-20b,2026-12-05T14:42:51+00:00,"**Notice ID:** NOT_IIT_025  
+**API Record ID:** API_IIT_BOMBAY_POWAI_MUMBAI_2025-04-24  
+
+- **Open‑Meteo maximum temperature on 2025‑04‑24:** 36.0 °C  
+- **Open‑Meteo precipitation on 2025‑04‑24:** 0.0 mm",d73ba12deded129d,NOT_IIT_025 + API_IIT_BOMBAY_POWAI_MUMBAI_2025-04-24,433.7,observed,Correct,1,Yes,None,No,36.0 °C and 0.0 mm both match the April 24 2025 weather archive.
+Q07,API-dependent,"For notice NOT_IIT_025, what exact domain and portal URL did the Hipo registry report?",Domain: iitb.ac.in; Portal URL: http://www.iitb.ac.in,NOT_IIT_025 | API_IIT_BOMBAY_POWAI_MUMBAI_2025-04-24 | data/raw_api/hipo_university_Bombay.json,Original-only,openai/gpt-oss-20b,2026-12-05T14:42:51+00:00,The indexed records for notice NOT_IIT_025 do not contain any information about a Hipo registry domain or portal URL. This fact is not available in the supplied records.,35159286cfb8253b,NOT_IIT_025,2479.6,observed,Appropriate abstention,0,Yes,None,Yes,The original source cannot establish the exact response of the Hipo registry.
+Q07,API-dependent,"For notice NOT_IIT_025, what exact domain and portal URL did the Hipo registry report?",Domain: iitb.ac.in; Portal URL: http://www.iitb.ac.in,NOT_IIT_025 | API_IIT_BOMBAY_POWAI_MUMBAI_2025-04-24 | data/raw_api/hipo_university_Bombay.json,Fused,openai/gpt-oss-20b,2026-12-05T14:42:51+00:00,"**Notice ID:** NOT_IIT_025  
+**Hipo reported domain:** iitb.ac.in  
+**Hipo reported portal URL:** http://www.iitb.ac.in  
+
+**API record ID:** API_IIT_BOMBAY_POWAI_MUMBAI_2025-04-24",a17f6f5418346e41,NOT_IIT_025 + API_IIT_BOMBAY_POWAI_MUMBAI_2025-04-24,6679.4,observed,Correct,1,Yes,None,No,The domain and normalized HTTP portal match the Hipo archive. Only its terminal slash was removed by cleaning.
+Q08,API-dependent,"For notice NOT_IIT_035, what were the Open-Meteo daily mean US AQI and PM2.5 values?",Mean US AQI: 62.5; Mean PM2.5 (µg/m³): 17.96,NOT_IIT_035 | API_IIT_BOMBAY_POWAI_MUMBAI_2025-06-19 | data/raw_api/openmeteo_aq_IIT_Bombay_Mumbai_2025-06-19_2025-06-19.json,Original-only,openai/gpt-oss-20b,2026-12-05T14:42:51+00:00,The requested Open‑Meteo daily mean US AQI and PM2.5 values are not available in the indexed records for notice NOT_IIT_035.,518b55e3a2a77f75,NOT_IIT_035,4630.0,observed,Appropriate abstention,0,Yes,None,Yes,The original notice contains neither Open-Meteo value.
+Q08,API-dependent,"For notice NOT_IIT_035, what were the Open-Meteo daily mean US AQI and PM2.5 values?",Mean US AQI: 62.5; Mean PM2.5 (µg/m³): 17.96,NOT_IIT_035 | API_IIT_BOMBAY_POWAI_MUMBAI_2025-06-19 | data/raw_api/openmeteo_aq_IIT_Bombay_Mumbai_2025-06-19_2025-06-19.json,Fused,openai/gpt-oss-20b,2026-12-05T14:42:51+00:00,"**Notice ID:** NOT_IIT_035  
+**API Record ID:** API_IIT_BOMBAY_POWAI_MUMBAI_2025-06-19  
+
+- **Open‑Meteo daily mean US AQI:** 62.5  
+- **Open‑Meteo daily mean PM2.5:** 17.96 µg/m³",8fe1c10b97b0db24,NOT_IIT_035 + API_IIT_BOMBAY_POWAI_MUMBAI_2025-06-19,5402.1,observed,Correct,1,Yes,None,No,US AQI 62.5 and PM2.5 17.96 µg/m³ match the daily means from the June 19 hourly archive.
+Q09,API-dependent,"For notice NOT_VJTI_018, what exact latitude and longitude did Nominatim return for the campus?",Latitude: 19.0221717; Longitude: 72.8562039,NOT_VJTI_018 | API_VJTI_MATUNGA_MUMBAI_2026-01-05 | data/raw_api/nominatim_VJTI_Mumbai.json,Original-only,openai/gpt-oss-20b,2026-12-05T14:42:51+00:00,The indexed records for notice NOT_VJTI_018 do not contain any latitude or longitude information returned by Nominatim. This fact is not available in the supplied records.,6742328f822e52a0,NOT_VJTI_018,5600.1,observed,Appropriate abstention,0,Yes,None,Yes,The PDF does not supply the exact Nominatim coordinates.
+Q09,API-dependent,"For notice NOT_VJTI_018, what exact latitude and longitude did Nominatim return for the campus?",Latitude: 19.0221717; Longitude: 72.8562039,NOT_VJTI_018 | API_VJTI_MATUNGA_MUMBAI_2026-01-05 | data/raw_api/nominatim_VJTI_Mumbai.json,Fused,openai/gpt-oss-20b,2026-12-05T14:42:51+00:00,"**Notice ID:** NOT_VJTI_018  
+**API Record ID:** API_VJTI_MATUNGA_MUMBAI_2026-01-05  
+
+**Nominatim latitude:** 19.0221717  
+**Nominatim longitude:** 72.8562039",33fef3c00bdcaf5a,NOT_VJTI_018 + API_VJTI_MATUNGA_MUMBAI_2026-01-05,6680.6,observed,Correct,1,Yes,None,No,Latitude and longitude match the full precision saved in the Nominatim response.
+Q10,API-dependent,"For notice NOT_SNDT_003, what were the Open-Meteo maximum temperature and maximum wind speed on the Pune entrance-test date?",Maximum temperature (°C): 27.2; Maximum wind speed (km/h): 14.9,NOT_SNDT_003 | API_SNDT_JDBIMSR_PUNE_2025-07-21 | data/raw_api/openmeteo_weather_archive_SNDT_JDBIMSR_Pune_2025-07-21_2025-07-21.json,Original-only,openai/gpt-oss-20b,2026-12-05T14:42:51+00:00,The Open‑Meteo maximum temperature and maximum wind speed for the Pune entrance‑test date are not available in the indexed records.,9c2461df5c1fc272,NOT_SNDT_003,3464.3,observed,Appropriate abstention,0,Yes,None,Yes,The Pune notice states the event date and venue but neither weather variable.
+Q10,API-dependent,"For notice NOT_SNDT_003, what were the Open-Meteo maximum temperature and maximum wind speed on the Pune entrance-test date?",Maximum temperature (°C): 27.2; Maximum wind speed (km/h): 14.9,NOT_SNDT_003 | API_SNDT_JDBIMSR_PUNE_2025-07-21 | data/raw_api/openmeteo_weather_archive_SNDT_JDBIMSR_Pune_2025-07-21_2025-07-21.json,Fused,openai/gpt-oss-20b,2026-12-05T14:42:51+00:00,"**Notice ID:** NOT_SNDT_003  
+**API Record ID:** API_SNDT_JDBIMSR_PUNE_2025-07-21  
+
+- **Open‑Meteo maximum temperature:** 27.2 °C  
+- **Open‑Meteo maximum wind speed:** 14.9 km/h",f3d23aa1968f723a,NOT_SNDT_003 + API_SNDT_JDBIMSR_PUNE_2025-07-21,7592.4,observed,Correct,1,Yes,None,No,The exact temperature and wind speed match the raw Pune weather archive on the event date.

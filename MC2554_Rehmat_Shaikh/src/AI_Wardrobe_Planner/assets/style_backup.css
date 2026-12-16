@@ -1,0 +1,43 @@
+/* Hide Streamlit menu and footer */
+#MainMenu {
+    visibility: hidden;
+}
+
+footer {
+    visibility: hidden;
+}
+
+header {
+    visibility: hidden;
+}
+
+/* Main background */
+.stApp {
+    background-color: #f8f9fa;
+}
+
+/* Title */
+h1 {
+    color: #2c3e50;
+}
+
+/* Buttons */
+.stButton > button {
+    background-color: #4CAF50;
+    color: white;
+    border-radius: 10px;
+    height: 45px;
+    width: 100%;
+    font-size: 18px;
+}
+
+.stButton > button:hover {
+    background-color: #388E3C;
+}
+
+/* File uploader */
+section[data-testid="stFileUploader"] {
+    border: 2px dashed #4CAF50;
+    border-radius: 10px;
+    padding: 10px;
+}
